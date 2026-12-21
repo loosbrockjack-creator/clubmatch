@@ -21,8 +21,8 @@ Also inspect all files in `active/research/references/visuals/` before finalizin
 ## Outreach workstream (separate from the app build)
 There is a second workstream building an Iowa State club exec board contact list for
 outreach. If the task involves contacts, leads, outreach, or the exec board spreadsheet,
-read `active/research/NEXT_SESSION_OUTREACH.md` first, then `OUTREACH.md` at the repo
-root for the rules. Its hard rule is Iowa State only. Do not commit contact data: the
+read `active/research/NEXT_SESSION_OUTREACH.md` first, then `active/research/OUTREACH.md` for
+the rules. Its hard rule is Iowa State only. Do not commit contact data: the
 repo is public and `active/leads/` is gitignored.
 
 ## Product goal
@@ -125,3 +125,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Workspace layout
+The global rule is root = `CLAUDE.md` + `active/` + `.env`. This repo is a Next.js app deployed
+by Vercel from the repo root, so the framework files stay at root as an exception: `app/`,
+`components/`, `lib/`, `data/` (club data the app imports), `public/`, `package.json`, lockfile,
+`*.config.*`, `tsconfig.json`, `vercel.json`, `.env.local`, `.gitignore`. Everything else goes
+under `active/`.

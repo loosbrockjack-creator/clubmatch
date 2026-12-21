@@ -7,7 +7,7 @@ Written 2026-10-17 by the session that ran the pilot and launched the full scrap
 Build an Excel contact list of Iowa State club exec boards so the group can reach out
 and get clubs onto ClubMatch.
 
-- Rules: `OUTREACH.md` at the repo root. The hard rule is **Iowa State only**, never
+- Rules: `active/research/OUTREACH.md`. The hard rule is **Iowa State only**, never
   contacts from another university. Treat that as the top constraint.
 - Plan: `~/.claude/plans/my-prompt-is-in-mutable-kite.md`
 - Full method, defects and decisions: `active/research/outreach/RESEARCH_LOG.md`
