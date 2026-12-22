@@ -661,3 +661,25 @@ in `claim_page_views` (migration 0015), counts only, written by a rate
 limited server route, so the dashboard can show officers who are looking but
 haven't asked yet. Outreach contact data stays local and is not in the
 dashboard.
+
+## Owner outreach tab in /admin (2026-12-21)
+
+**Jack can email club exec boards from the owner dashboard.** New Outreach tab: contacts
+grouped by club, filter by college, status and key officers, and per person an Outlook
+button (compose window prefilled with address, subject, body), a Send button (Resend, one
+personal email each, reply-to is Jack), copy, and a status dropdown. "Email all" opens one
+Outlook message to a club's whole board.
+
+**Contacts live in Supabase, not the repo.** Migration `0016_outreach.sql` adds
+`outreach_contacts` and `outreach_messages`, service role only (no policies, client access
+revoked). `active/execution/scripts/load-outreach-contacts.mjs` loads the gitignored
+workbook, safe to re-run (keeps status). The repo is public, so no address is committed.
+
+**Guard rails:** only `@iastate.edu` addresses (check constraint), an opt out line is added
+to every email, opted out and not interested people are skipped on send, at most 25 sends
+per request. Opening Outlook logs the contact as contacted (it can't tell if Jack hit send).
+Template is saved in the browser (localStorage), not the DB.
+
+**Needs before it works in production:** paste migration 0016 into the SQL editor, run the
+loader with `--production`, and set `RESEND_API_KEY` (already used for sign-in email) for
+the in-app Send. Outlook and copy work without it.

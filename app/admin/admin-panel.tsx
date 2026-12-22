@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BadgeCheck, Building2, Flag, Gauge, Radar, Users } from "lucide-react";
+import { BadgeCheck, Building2, Flag, Gauge, Mail, Radar, Users } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { apiFetch } from "@/lib/club-client";
 import { ADMIN_SECTIONS, type AdminOverview, type AdminSection } from "@/lib/admin-types";
+import { OutreachTab } from "./outreach-tab";
 import { ClaimsTab, ClubsTab, DemandTab, OverviewTab, ReportsTab, StudentsTab } from "./admin-tabs";
 
 const TABS: { id: AdminSection; label: string; icon: typeof Gauge }[] = [
@@ -16,6 +17,7 @@ const TABS: { id: AdminSection; label: string; icon: typeof Gauge }[] = [
   { id: "clubs", label: "Clubs", icon: Building2 },
   { id: "demand", label: "Demand", icon: Radar },
   { id: "reports", label: "Reports", icon: Flag },
+  { id: "outreach", label: "Outreach", icon: Mail },
 ];
 
 type Gate = { userId: string; state: "allowed" | "denied" | "error"; pending?: number };
@@ -138,6 +140,7 @@ export function AdminPanel() {
         {tab === "clubs" && <ClubsTab />}
         {tab === "demand" && <DemandTab />}
         {tab === "reports" && <ReportsTab />}
+        {tab === "outreach" && <OutreachTab />}
       </div>
     </>
   );

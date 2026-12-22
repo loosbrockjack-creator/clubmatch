@@ -92,7 +92,7 @@ export type AdminReport = {
   target: { id: string; name: string | null; email: string | null };
 };
 
-export const ADMIN_SECTIONS = ["overview", "claims", "students", "clubs", "demand", "reports"] as const;
+export const ADMIN_SECTIONS = ["overview", "claims", "students", "clubs", "demand", "reports", "outreach"] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 export const EXPORTABLE = ["students", "clubs", "claims", "demand"] as const;
 export type Exportable = (typeof EXPORTABLE)[number];

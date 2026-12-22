@@ -1,5 +1,6 @@
 import { decideClaim } from "@/lib/claim-decide";
 import { readJson } from "@/lib/club-server";
+import { loadOutreach } from "@/lib/admin-outreach";
 import { json, NO_STORE, requireAdmin } from "@/lib/admin-server";
 import { loadClaims, loadClubs, loadDemand, loadOverview, loadReports, loadStudents, toCsv } from "@/lib/admin-data";
 import { ADMIN_SECTIONS, EXPORTABLE, type AdminSection, type Exportable } from "@/lib/admin-types";
@@ -21,6 +22,8 @@ const LOADERS = {
   clubs: loadClubs,
   demand: loadDemand,
   reports: loadReports,
+  // Served by app/api/admin/outreach/route.ts, which takes precedence over this route.
+  outreach: loadOutreach,
 } satisfies Record<AdminSection, unknown>;
 
 export async function GET(request: Request, { params }: Ctx) {
