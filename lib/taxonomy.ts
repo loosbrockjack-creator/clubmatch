@@ -8,6 +8,7 @@ import type {
   GoalId,
   GreekInterest,
   GenderId,
+  LevelId,
   GreekKind,
   WantId,
 } from "./types";
@@ -326,6 +327,15 @@ export const OTHER_CAREER: Option<"other"> = {
   label: "Other",
   hint: "Something not listed. We'll lean on your major and interests.",
 };
+
+export const LEVEL_OPTIONS: Option<LevelId>[] = [
+  { id: "undergrad", label: "Undergraduate", hint: "Working on a bachelor's degree" },
+  {
+    id: "graduate",
+    label: "Graduate or professional",
+    hint: "Master's, PhD, or a program like DVM",
+  },
+];
 
 export const GENDER_OPTIONS: Option<GenderId>[] = [
   { id: "male", label: "Male", hint: "Includes men's club teams" },

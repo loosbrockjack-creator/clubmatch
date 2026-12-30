@@ -70,6 +70,9 @@ export type WantId =
 /** "other" filters exactly like "prefer-not": every club, no bonus. */
 export type GenderId = "male" | "female" | "other" | "prefer-not";
 
+/** Where a student is in their degree. Missing on older answers, read as undergrad. */
+export type LevelId = "undergrad" | "graduate";
+
 /** A broad interest the student picked, with the club topics it stands for. */
 export interface InterestPick {
   id: string;
@@ -220,6 +223,8 @@ export interface Preferences {
   topics?: string[];
   /** Private. Missing on older answers, which show every club. */
   gender?: GenderId | null;
+  /** Graduate students also see graduate-only clubs. Missing means undergrad. */
+  level?: LevelId | null;
   /** Topic keywords read from an uploaded resume. Weaker than typed ones. */
   resumeTopics?: string[];
   /** Missing on preferences saved before the Greek life step existed. */

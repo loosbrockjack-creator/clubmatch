@@ -683,3 +683,25 @@ Template is saved in the browser (localStorage), not the DB.
 **Needs before it works in production:** paste migration 0016 into the SQL editor, run the
 loader with `--production`, and set `RESEND_API_KEY` (already used for sign-in email) for
 the in-app Send. Outlook and copy work without it.
+
+## 2026-12-30: Graduate level, semester goal, and AI fill-ins on typed answers
+
+**Level question (first step, required).** "Undergrad or grad student?" saves `level` on
+preferences (missing on old answers, read as undergrad). Graduate students get every
+graduate-audience club through `isRankable`, plus a +10 `GRADUATE_BONUS` and the reason
+"A club for graduate students." The club still needs an area, career, or topic hit (a grad
+group open to any major counts as a hit for a grad student). Undergrads are unchanged, and
+the Veterinary Medicine exception stays. Faith or culture grad clubs stay opt-in. The
+resume path asks level too (pre-filled from the resume), and its AI catalog now includes
+grad clubs tagged "[graduate students only]"; the browser drops them for non-grad students.
+
+**Semester goal (AI only, optional).** "What are you looking to accomplish this semester?"
+sits after the major. It is an outcome (internship, friends, leadership); "Anything
+specific?" stays about what they are into. Starter chips fill the box.
+
+**Typed text becomes visible selections, not hidden scoring.** `/api/ai/intent` turns the
+goal, and the new "Other" box under "What do you want from a club?", into wants, careers,
+and interest ids. They are pre-checked (same idea as the resume autofill) with a note on
+each step saying what was added, and the student can change any of it. Scoring only reads
+those selections, so the rules in 06 stay the same. The raw text is never stored or logged.
+If the AI is down the boxes are skipped silently.

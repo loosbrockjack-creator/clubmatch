@@ -42,6 +42,7 @@ const Output = z.object({
   careers: z.array(z.enum(CAREER_IDS)),
   wants: z.array(z.enum(WANT_IDS)),
   topics: z.array(z.string()),
+  level: z.enum(["undergrad", "graduate", "unknown"]),
   summary: z.string(),
 });
 
@@ -50,14 +51,18 @@ const Output = z.object({
  * the prompt prefix is byte-identical across students and stays cached.
  */
 const CATALOG_CLUBS = clubs
-  .filter((club) => !club.greek && ["general", "honor", "governance"].includes(club.audience))
+  .filter(
+    (club) =>
+      !club.greek && ["general", "honor", "governance", "graduate"].includes(club.audience),
+  )
   .sort((a, b) => a.slug.localeCompare(b.slug));
 const CATALOG_SLUGS = new Set(CATALOG_CLUBS.map((club) => club.slug));
 const clean = (text: string) => text.replace(/[|\n]+/g, " ").trim();
 const CATALOG = CATALOG_CLUBS.map((club) =>
   [
     club.slug,
-    clean(club.name),
+    // The browser drops these for anyone who isn't a graduate student.
+    club.audience === "graduate" ? `${clean(club.name)} [graduate students only]` : clean(club.name),
     club.categories[0] ?? "",
     clean(club.tagline),
     club.topics.join(", "),
@@ -74,6 +79,7 @@ How to judge fit:
 - Also include clubs that fit their field and career direction: professional societies, case or competition teams, research groups, and clubs for the industry they are heading toward.
 - Mix the two. A good list has both "keep doing what you love" picks and "build your career" picks, ordered by how strongly the resume supports each.
 - Prefer a club built for something specific over a broad catch-all when both fit.
+- Clubs marked [graduate students only] are for graduate and professional students. Pick them only when the document shows the student is currently in a master's, PhD, or professional program. For an undergraduate, never pick them.
 - You don't know the student's gender and must not guess it. When a sport you pick has separate men's and women's clubs, include both at the same fit; the app keeps the right one.
 
 fit (0 to 100), calibrated:
@@ -89,6 +95,7 @@ Also fill in their quiz answers, used for the rest of the results page:
 - careers: up to 3 career areas, strongest first.
 - wants: up to ${MAX_WANTS} things they seem to want from a club (career, networking, community, leadership, projects, competition, academic, service, entrepreneurship).
 - topics: up to 4 hobbies, sports, or activities, chosen ONLY from the topic vocabulary below, copied exactly.
+- level: "graduate" if they are currently in a master's, PhD, or professional program, "undergrad" only if the document clearly shows a current bachelor's student, otherwise "unknown". A past graduate degree they already finished does not count unless they are enrolled now.
 - summary: one short sentence to the student, second person, under 20 words, like "Looks like you're studying finance and played a lot of basketball." No dashes.
 - isResume: false if this is clearly not a resume or profile (then other fields can be empty).
 
@@ -193,6 +200,7 @@ export async function POST(request: Request) {
       careers: Array.from(new Set(out.careers)).slice(0, 3),
       wants: Array.from(new Set(out.wants)).slice(0, MAX_WANTS),
       resumeTopics: knownTopics(out.topics).slice(0, 4),
+      level: out.level === "unknown" ? null : out.level,
       summary: noDashes(out.summary).slice(0, 160),
     });
   } catch (error) {

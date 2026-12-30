@@ -31,7 +31,8 @@ import type {
  *    they typed. Being open to all majors or meeting weekly is not a match.
  * 2. Opt-in audiences. Faith, culture, identity, and international clubs only
  *    appear for students who asked for that community, in their own section.
- *    Residence halls and grad-only groups never appear in quiz results.
+ *    Residence halls never appear in quiz results, and grad-only groups
+ *    appear only for graduate students.
  * 3. Rarity. A "what you want" answer that most clubs offer ("friends and
  *    community") counts for less than one few clubs offer ("compete").
  */
@@ -56,6 +57,13 @@ const COMMUNITY_BONUS = 15;
 
 /** A club built for the student's own gender (a women's team for a woman). */
 const GENDER_BONUS = 10;
+
+/**
+ * A graduate-only club for a graduate student. Small on purpose: the club
+ * still has to fit their area, careers, or topics to be shown, so this only
+ * lifts the grad groups that already fit above general clubs that fit as well.
+ */
+const GRADUATE_BONUS = 10;
 
 /** A club in the area a student's careers point to, when it isn't their own. */
 const NEAR_AREA_SHARE = 0.4;
@@ -185,6 +193,11 @@ export function wantsFor(prefs: Preferences): WantId[] {
   return wantsFromLegacy(prefs.goals ?? [], prefs.experiences ?? []);
 }
 
+/** Graduate and professional students see graduate-only clubs. Everyone else doesn't. */
+export function isGraduate(prefs: Preferences): boolean {
+  return prefs.level === "graduate";
+}
+
 export function communitiesFor(prefs: Preferences): CommunityId[] {
   return prefs.communities ?? [];
 }
@@ -242,21 +255,20 @@ function hitAreas(prefs: Preferences, club: ClubSummary) {
 
 /**
  * Whether a club can be in the main ranked list for this student. Graduate
- * groups are normally out (an undergrad can't join), but the College of
- * Veterinary Medicine's clubs are all graduate groups, so a student who picked
- * Veterinary Medicine gets them.
+ * groups are out for undergrads (they can't join), with one exception: the
+ * College of Veterinary Medicine's clubs are all graduate groups, so a student
+ * who picked Veterinary Medicine gets them. Graduate students get every
+ * graduate group. Either way a graduate club built around a faith or culture
+ * stays opt-in like any other.
  */
 export function isRankable(prefs: Preferences, club: ClubSummary): boolean {
   if (genderConflict(prefs, club)) return false;
   if (RANKED_AUDIENCES.has(club.audience)) return true;
-  if (
-    club.audience !== "graduate" ||
-    !club.academicAreas.includes("veterinary") ||
-    !areasFor(prefs).includes("veterinary")
-  ) {
-    return false;
-  }
-  // A vet club built around a faith or culture stays opt-in like any other.
+  if (club.audience !== "graduate") return false;
+  const open =
+    isGraduate(prefs) ||
+    (club.academicAreas.includes("veterinary") && areasFor(prefs).includes("veterinary"));
+  if (!open) return false;
   return (
     club.communityTags.length === 0 ||
     club.communityTags.some((t) => communitiesFor(prefs).includes(t))
@@ -345,6 +357,8 @@ interface Parts {
   topics: string[];
   resumeTopics: string[];
   communities: CommunityId[];
+  /** A graduate-only club shown to a graduate student. */
+  graduate?: boolean;
 }
 
 function buildReasons(prefs: Preferences, club: ClubSummary, parts: Parts): string[] {
@@ -410,6 +424,10 @@ function buildReasons(prefs: Preferences, club: ClubSummary, parts: Parts): stri
         weight: parts.academic.points,
       });
     }
+  }
+
+  if (parts.graduate) {
+    candidates.push({ text: "A club for graduate students.", weight: 70 });
   }
 
   if (parts.communities.length > 0) {
@@ -505,6 +523,7 @@ export function scoreClub(prefs: Preferences, club: ClubSummary): MatchResult {
   const topics = topicHits(topicsFor(prefs), club);
   const resumeTopics = topicHits(resumeTopicsFor(prefs), club);
   const communities = club.communityTags.filter((t) => communitiesFor(prefs).includes(t));
+  const graduate = isGraduate(prefs) && club.audience === "graduate";
 
   let total =
     academic.points +
@@ -514,7 +533,8 @@ export function scoreClub(prefs: Preferences, club: ClubSummary): MatchResult {
     topicPoints(topics, TOPIC_POINTS) +
     topicPoints(resumeTopics, RESUME_TOPIC_POINTS) +
     (communities.length > 0 ? COMMUNITY_BONUS : 0) +
-    (genderMatches(prefs, club) ? GENDER_BONUS : 0);
+    (genderMatches(prefs, club) ? GENDER_BONUS : 0) +
+    (graduate ? GRADUATE_BONUS : 0);
 
   // A club limited to one major is a poor fit for a student in another.
   if (!club.openToAllMajors && hasArea(prefs) && !academic.hit) total *= 0.5;
@@ -525,7 +545,9 @@ export function scoreClub(prefs: Preferences, club: ClubSummary): MatchResult {
     academic.near ||
     career.hits.length > 0 ||
     topics.length > 0 ||
-    resumeTopics.length > 0;
+    resumeTopics.length > 0 ||
+    // A grad group for any major is relevant to a grad student by itself.
+    (graduate && (club.openToAllMajors || club.academicAreas.length === 0));
   const eligible = COMMUNITY_AUDIENCES.has(club.audience)
     ? communities.length > 0
     : isRankable(prefs, club) && specific;
@@ -545,6 +567,7 @@ export function scoreClub(prefs: Preferences, club: ClubSummary): MatchResult {
       topics: topics.map((t) => interestLabelFor(prefs, t)),
       resumeTopics,
       communities,
+      graduate,
     }),
   };
 }
@@ -589,6 +612,7 @@ function seedFor(prefs: Preferences) {
     ...prefs.careers,
     prefs.commitment,
     prefs.greek,
+    prefs.level,
     ...topicsFor(prefs),
     ...resumeTopicsFor(prefs),
   ].join("|");

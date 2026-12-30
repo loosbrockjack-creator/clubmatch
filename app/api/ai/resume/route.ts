@@ -38,6 +38,7 @@ const Answers = z.object({
   careers: z.array(z.enum(CAREER_IDS)),
   wants: z.array(z.enum(WANT_IDS)),
   topics: z.array(z.string()),
+  level: z.enum(["undergrad", "graduate", "unknown"]),
   summary: z.string(),
 });
 
@@ -51,6 +52,7 @@ Rules:
 - careers: up to 3 career areas their experience and stated goals point to, strongest first.
 - wants: up to ${MAX_WANTS} things they seem to want from a club, judged from their activities (career, networking, community, leadership, projects, competition, academic, service, entrepreneurship).
 - topics: up to 4 hobbies, sports, or specific activities from the document (for example from an Interests or Activities section), chosen ONLY from the vocabulary below, copied exactly. Do not repeat their major or career field here; careers covers that. Empty if none fit.
+- level: "graduate" if they are currently in a master's, PhD, or professional program, "undergrad" only if the document clearly shows a current bachelor's student, otherwise "unknown". A graduate degree they already finished does not count unless they are enrolled now.
 - summary: one short sentence to the student, second person, under 20 words, like "Looks like you're studying finance and into investing and rock climbing." No dashes.
 - isResume: false if this is clearly not a resume or profile (then other fields can be minimal).
 
@@ -125,6 +127,7 @@ export async function POST(request: Request) {
       careers: Array.from(new Set(out.careers)).slice(0, 3),
       wants: Array.from(new Set(out.wants)).slice(0, MAX_WANTS),
       resumeTopics: knownTopics(out.topics).slice(0, 4),
+      level: out.level === "unknown" ? null : out.level,
       summary: noDashes(out.summary).slice(0, 160),
     });
   } catch (error) {
