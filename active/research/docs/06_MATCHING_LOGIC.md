@@ -4,17 +4,13 @@ Deterministic, explainable, and easy to tune. Implemented in `lib/matching.ts`.
 Updated 2026-11-09 for Smart Match (see `12_SMART_MATCH_PLAN.md`), and
 2026-11-14 for the two-path design below.
 
-## Two paths
-- **Survey path** (no upload): everything in this doc. Deterministic.
-- **Resume path** (resume or LinkedIn upload): `/api/ai/picks` sends the resume
-  plus the whole rankable catalog (one line per club, cached) to Claude Sonnet
-  5.5, which returns about 20 picks with a 55-98 fit and a one-line reason.
-  The student then answers only level (pre-filled from the resume), time, gender, and Greek life. `matchAiPicks`
-  drops gender conflicts (gender is never sent to the AI) and takes 5 / 15 / 25
-  points off a pick that runs 1 / 2 / 3 commitment steps over their time. If
-  the picks call fails, the quiz falls back to the old reader and the full
-  survey, pre-filled. Why: a keyword score can't tell a team captain from a
-  one-line mention, and sport clubs carry no area or career tags.
+## One path
+Everyone answers every step and is ranked by this doc. A resume or LinkedIn upload only
+pre-fills the answers (`/api/ai/resume`: level, major, careers, wants, interest chips); the
+student reviews each step and changes anything that's off. Time, gender, and Greek life are
+never pre-filled. Updated 2026-12-30: the short "AI picks clubs from the resume" path
+(`/api/ai/picks`, `matchAiPicks`) is no longer used by the quiz. Results saved under it
+still render until the student retakes the quiz.
 
 ## Eligibility (before any scoring)
 - Main results only include `general`, `honor`, and `governance` audience clubs.

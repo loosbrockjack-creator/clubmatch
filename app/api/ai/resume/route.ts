@@ -5,15 +5,14 @@ import {
   AI_MODEL,
   MAX_UPLOAD_BYTES,
   RATE_LIMITS,
-  TOPIC_VOCAB,
   aiClient,
   aiEnabled,
   json,
-  knownTopics,
   noDashes,
   rateLimited,
   readJsonBody,
 } from "@/lib/ai";
+import { INTERESTS } from "@/lib/interests";
 import { ACADEMIC_AREAS, CAREERS, MAX_WANTS, WANTS } from "@/lib/taxonomy";
 
 /**
@@ -30,6 +29,7 @@ const MAX_PASTE_CHARS = 12_000;
 
 const AREA_IDS = ACADEMIC_AREAS.map((a) => a.id as string) as [string, ...string[]];
 const CAREER_IDS = CAREERS.map((c) => c.id) as [string, ...string[]];
+const INTEREST_IDS = new Set(INTERESTS.map((i) => i.id));
 const WANT_IDS = WANTS.map((w) => w.id) as [string, ...string[]];
 
 const Answers = z.object({
@@ -37,7 +37,7 @@ const Answers = z.object({
   academicAreas: z.array(z.enum(AREA_IDS)),
   careers: z.array(z.enum(CAREER_IDS)),
   wants: z.array(z.enum(WANT_IDS)),
-  topics: z.array(z.string()),
+  interests: z.array(z.string()),
   level: z.enum(["undergrad", "graduate", "unknown"]),
   summary: z.string(),
 });
@@ -51,13 +51,13 @@ Rules:
 - academicAreas: up to 3 areas for their major(s) and minor(s), main one first. Map: business (finance, accounting, marketing, management, supply chain, MIS-business), engineering, computing (computer science, software, data science, cybersecurity), agriculture (ag, animal science, agronomy, food science, natural resources, pre-vet), design (architecture, graphic/industrial/interior design, art), liberal-arts (sciences, math, psychology, journalism, humanities, social sciences), human-sciences (kinesiology, nutrition, hospitality, apparel, education, event management), veterinary (the DVM program at the College of Veterinary Medicine). Empty list if no major is clear.
 - careers: up to 3 career areas their experience and stated goals point to, strongest first.
 - wants: up to ${MAX_WANTS} things they seem to want from a club, judged from their activities (career, networking, community, leadership, projects, competition, academic, service, entrepreneurship).
-- topics: up to 4 hobbies, sports, or specific activities from the document (for example from an Interests or Activities section), chosen ONLY from the vocabulary below, copied exactly. Do not repeat their major or career field here; careers covers that. Empty if none fit.
+- interests: up to 4 hobbies, sports, causes, or specific activities from the document (for example from an Interests or Activities section, or things they led for years), chosen ONLY from the interest list below by id, copied exactly. Do not repeat their major or career field here; careers covers that. Empty if none fit.
 - level: "graduate" if they are currently in a master's, PhD, or professional program, "undergrad" only if the document clearly shows a current bachelor's student, otherwise "unknown". A graduate degree they already finished does not count unless they are enrolled now.
 - summary: one short sentence to the student, second person, under 20 words, like "Looks like you're studying finance and into investing and rock climbing." No dashes.
 - isResume: false if this is clearly not a resume or profile (then other fields can be minimal).
 
-Topic vocabulary:
-${TOPIC_VOCAB.join(", ")}`;
+Interests (id: label):
+${INTERESTS.map((i) => `${i.id}: ${i.label}`).join("; ")}`;
 
 export async function POST(request: Request) {
   if (!aiEnabled()) return json({ error: "Not available." }, 404);
@@ -126,7 +126,7 @@ export async function POST(request: Request) {
       academicAreas: Array.from(new Set(out.academicAreas)).slice(0, 3),
       careers: Array.from(new Set(out.careers)).slice(0, 3),
       wants: Array.from(new Set(out.wants)).slice(0, MAX_WANTS),
-      resumeTopics: knownTopics(out.topics).slice(0, 4),
+      interests: Array.from(new Set(out.interests)).filter((id) => INTEREST_IDS.has(id)).slice(0, 4),
       level: out.level === "unknown" ? null : out.level,
       summary: noDashes(out.summary).slice(0, 160),
     });

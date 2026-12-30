@@ -44,7 +44,6 @@ import {
 } from "@/lib/preferences";
 import type {
   AcademicAreaId,
-  AiPick,
   CareerId,
   CommitmentId,
   CommunityId,
@@ -100,18 +99,16 @@ function useWantsGreekStep() {
 type Upload =
   | { state: "idle" }
   | { state: "reading"; name: string }
-  | { state: "done"; summary: string; fellBack: boolean }
+  | { state: "done"; summary: string }
   | { state: "error"; message: string };
 
-/** What /api/ai/picks and /api/ai/resume send back. Picks only come from the first. */
+/** What /api/ai/resume sends back: answers to pre-fill, never clubs. */
 type ReadResult = {
   error?: string;
-  fallback?: boolean;
-  picks?: AiPick[];
   academicAreas?: AcademicAreaId[];
   careers?: CareerId[];
   wants?: WantId[];
-  resumeTopics?: string[];
+  interests?: string[];
   level?: LevelId | null;
   summary?: string;
 };
@@ -149,18 +146,8 @@ export function MatchQuiz({ ai }: { ai: boolean }) {
   const wantsGreek = useWantsGreekStep();
   // The upload step only exists when AI is available; it is step 0 then.
   const offset = ai ? 1 : 0;
-  // Clubs the AI picked from their resume. Set means the short resume path:
-  // the upload, then only time, gender, and Greek life.
-  // A student who already went the resume way comes back to it: "Adjust
-  // answers" opens their three questions, not the full survey. undefined until
-  // they upload again or skip to the survey.
-  const [chosenPicks, setPicks] = useState<AiPick[] | null | undefined>(undefined);
-  const savedPicks = ai && stored && stored.aiPicks?.length ? stored.aiPicks : null;
-  const picks = chosenPicks === undefined ? savedPicks : chosenPicks;
-  const returning = chosenPicks === undefined && savedPicks !== null;
-  // Survey: level, major, goal (AI only), careers, wants, time, specifics,
-  // gender, Greek. Resume path: upload, then level, time, gender, Greek.
-  const totalSteps = picks ? 5 : (ai ? 9 : 8) + offset;
+  // Every student answers every step. A resume only pre-fills them.
+  const totalSteps = (ai ? 9 : 8) + offset;
   // null until the student moves. Results links students whose saved answers
   // predate the Greek question straight to it, but only when those answers
   // exist; otherwise the earlier steps would be skipped and saved empty.
@@ -217,22 +204,27 @@ export function MatchQuiz({ ai }: { ai: boolean }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
-  /** Both the PDF and the pasted profile come back as the same answers. */
-  function applyAnswers(data: ReadResult, fellBack: boolean) {
+  /**
+   * Both the PDF and the pasted profile come back as the same answers. They
+   * fill in the quiz and nothing else: the student still walks every step,
+   * reviews what we guessed, and changes anything that's off.
+   */
+  function applyAnswers(data: ReadResult) {
     const found = (data.academicAreas ?? []).slice(0, MAX_AREAS);
+    const fromResume = INTERESTS.filter((i) => data.interests?.includes(i.id))
+      .slice(0, MAX_INTERESTS)
+      .map(toPick);
     setEdits({
       ...draft,
       academicArea: found[0] ?? draft.academicArea,
       academicAreas: found.length > 0 ? found : areas,
       careers: data.careers?.length ? data.careers : draft.careers,
       wants: data.wants?.length ? data.wants.slice(0, MAX_WANTS) : wants,
-      resumeTopics: data.resumeTopics ?? [],
+      interests: fromResume.length > 0 ? fromResume : interests,
       level: data.level ?? draft.level ?? null,
-      // A fresh upload asks the resume path's questions from scratch.
-      ...(data.picks?.length ? { commitment: null, gender: null, greek: null } : {}),
+      resumeTopics: [],
     });
-    setPicks(data.picks?.length ? data.picks : null);
-    setUpload({ state: "done", summary: data.summary ?? "", fellBack });
+    setUpload({ state: "done", summary: data.summary ?? "" });
     setStep(1);
   }
 
@@ -243,28 +235,13 @@ export function MatchQuiz({ ai }: { ai: boolean }) {
     });
   }
 
-  /**
-   * The AI picks clubs straight from the resume. If that fails for any reason
-   * other than "this isn't a resume", fall back to the quick reader, which
-   * only fills in the quiz, so the student is never stranded.
-   */
   async function readUpload(init: () => RequestInit, name: string) {
     setUpload({ state: "reading", name });
     try {
-      const res = await fetchWithin("/api/ai/picks", init(), 55_000);
-      const data = (await res.json().catch(() => ({}))) as ReadResult;
-      if (res.ok && data.picks?.length) return applyAnswers(data, false);
-      if (!data.fallback && res.status !== 404 && res.status !== 429) {
-        return readFailed(data.error ?? "We couldn't read that. Answer the quiz instead.");
-      }
-    } catch {
-      // Timed out or offline: try the quick reader below.
-    }
-    try {
-      const res = await fetchWithin("/api/ai/resume", init(), 25_000);
+      const res = await fetchWithin("/api/ai/resume", init(), 40_000);
       const data = (await res.json().catch(() => ({}))) as ReadResult;
       if (!res.ok || data.error) return readFailed(data.error);
-      applyAnswers({ ...data, picks: undefined }, true);
+      applyAnswers(data);
     } catch {
       readFailed();
     }
@@ -331,7 +308,7 @@ export function MatchQuiz({ ai }: { ai: boolean }) {
         <>
           <LoaderCircle size={24} strokeWidth={1.75} className="animate-spin text-cardinal" aria-hidden />
           <span className="text-[15px] font-semibold text-ink">Reading {upload.name}</span>
-          <span className="text-[13px] text-ink-muted">Picking clubs that fit. About 10 seconds.</span>
+          <span className="text-[13px] text-ink-muted">Filling in your answers. About 10 seconds.</span>
         </>
       ) : (
         <>
@@ -353,7 +330,7 @@ export function MatchQuiz({ ai }: { ai: boolean }) {
     id: "upload",
     question: "Start with your resume or LinkedIn?",
     subtitle:
-      "Optional. We'll read it once, pick the clubs that fit you, then throw it away. Nothing is stored.",
+      "Optional. We'll read it once to fill in your answers, then throw it away. Nothing is stored. You'll still check every step.",
     columns: "",
     valid: true,
     render: () => (
@@ -440,7 +417,7 @@ export function MatchQuiz({ ai }: { ai: boolean }) {
                       Reading
                     </>
                   ) : (
-                    "Pick my clubs"
+                    "Fill in my answers"
                   )}
                 </button>
               </div>
@@ -460,7 +437,7 @@ export function MatchQuiz({ ai }: { ai: boolean }) {
           {upload.state === "error"
             ? upload.message
             : reading
-              ? `Reading ${upload.name} and picking clubs.`
+              ? `Reading ${upload.name} and filling in your answers.`
               : ""}
         </p>
         <p className="mt-2 text-center text-[13px] text-ink-muted">
@@ -920,12 +897,7 @@ export function MatchQuiz({ ai }: { ai: boolean }) {
     },
   ];
 
-  // Resume path: the AI already read their major, goals, and interests, so
-  // only ask what a resume can't say: level (pre-filled), time, gender, Greek.
-  const stepById = (id: string) => surveySteps.find((item) => item.id === id) as QuizStep;
-  const steps: QuizStep[] = picks
-    ? [uploadStep, ...["level", "time", "gender", "greek"].map(stepById)]
-    : [...(ai ? [uploadStep] : []), ...surveySteps];
+  const steps: QuizStep[] = [...(ai ? [uploadStep] : []), ...surveySteps];
   const current = steps[step] ?? steps[0];
   const isLast = step === totalSteps - 1;
   const isUploadStep = ai && step === 0;
@@ -1106,15 +1078,14 @@ export function MatchQuiz({ ai }: { ai: boolean }) {
         topics: topicsOf(interests),
         level: draft.level ?? "undergrad",
         resumeTopics,
-        // Only the resume path ranks by AI picks. The survey path clears them.
-        aiPicks: picks ?? undefined,
+        // Results rank from the answers above. Clubs picked straight from a
+        // resume (an older flow) are dropped on a retake.
+        aiPicks: undefined,
         completedAt: new Date().toISOString(),
       });
       router.push("/results");
       return;
     }
-    // "Skip, I'll answer" leaves the resume path for the full quiz.
-    if (isUploadStep) setPicks(null);
     setStep(step + 1);
   }
 
@@ -1125,13 +1096,13 @@ export function MatchQuiz({ ai }: { ai: boolean }) {
           <p className="text-[13px] font-semibold text-ink-muted">
             {isUploadStep ? "Optional shortcut" : `Step ${numbered} of ${numberedTotal}`}
           </p>
-          {ai && step === offset && (!prefilled || picks) ? (
+          {ai && step === offset && !prefilled ? (
             <button
               type="button"
               onClick={() => setStep(0)}
               className="link-isu text-[13px] font-semibold"
             >
-              {picks ? "Upload a new file" : "Start from your resume or LinkedIn"}
+              Start from your resume or LinkedIn
             </button>
           ) : (
             <p className="text-[13px] text-ink-muted">About a minute</p>
@@ -1152,37 +1123,15 @@ export function MatchQuiz({ ai }: { ai: boolean }) {
           />
         </div>
 
-        {returning && step === 1 && (
+        {prefilled && !isUploadStep && ["level", "area", "careers", "wants", "specific"].includes(current.id) && (
           <div
             role="status"
             className="rise mt-6 flex items-start gap-3 border-l-[3px] border-gold bg-gold-tint px-4 py-3"
           >
             <FileText size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-cardinal" aria-hidden />
             <p className="flex-1 text-[14px] leading-relaxed text-ink-soft">
-              Your clubs were picked from your resume. Change these answers, or{" "}
-              <button type="button" onClick={() => setStep(0)} className="link-isu font-semibold">
-                upload a new file
-              </button>
-              .
-            </p>
-          </div>
-        )}
-
-        {prefilled && !isUploadStep && (picks ? step === 1 : ["level", "area", "careers", "wants"].includes(current.id)) && (
-          <div
-            role="status"
-            className="rise mt-6 flex items-start gap-3 border-l-[3px] border-gold bg-gold-tint px-4 py-3"
-          >
-            <FileText size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-cardinal" aria-hidden />
-            <p className="flex-1 text-[14px] leading-relaxed text-ink-soft">
-              {upload.state === "done" && upload.fellBack
-                ? "We couldn't pick clubs from that just now, so here's the quick quiz. We filled in what we could. "
-                : upload.summary
-                  ? `${upload.summary} `
-                  : ""}
-              {picks
-                ? `We picked your clubs from ${source === "linkedin" ? "your profile" : "your resume"}. Four quick questions and you're done.`
-                : <>We filled in your answers from {source === "linkedin" ? "your profile" : "your resume"}. Change anything that&apos;s off.</>}
+              {upload.state === "done" && upload.summary ? `${upload.summary} ` : ""}
+              We filled in your answers from {source === "linkedin" ? "your profile" : "your resume"}. Go through each step and change anything that&apos;s off.
             </p>
             <button
               type="button"

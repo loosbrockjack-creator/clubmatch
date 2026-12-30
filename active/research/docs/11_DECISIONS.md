@@ -705,3 +705,13 @@ and interest ids. They are pre-checked (same idea as the resume autofill) with a
 each step saying what was added, and the student can change any of it. Scoring only reads
 those selections, so the rules in 06 stay the same. The raw text is never stored or logged.
 If the AI is down the boxes are skipped silently.
+
+## 2026-12-30: Resume upload only pre-fills; everyone walks all nine steps
+
+Replaces the short resume path. A resume or pasted LinkedIn profile fills in level, major,
+careers, wants, and interest chips (the chips count as typed interests once the student
+keeps them), then the student reviews every step. The reader never sets time, gender, or
+Greek life. Reason: students should confirm what the AI guessed instead of trusting a
+list of clubs they never shaped. `/api/ai/picks` stays in the repo, unused, in case we want
+AI-picked clubs back as an extra section.
+
