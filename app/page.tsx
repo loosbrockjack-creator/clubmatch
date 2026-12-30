@@ -73,31 +73,42 @@ export default function LandingPage() {
     <>
       {/* ---- Hero ------------------------------------------------------ */}
       <section className="relative isolate overflow-hidden bg-[#f6efe2]">
-        {/* Desktop: the painting fills the section, people on the right, quiet
-            paper on the left under the headline. Phone: art sits in its own
-            panel below the text so no face is ever behind copy. */}
-        <div className="absolute inset-0 -z-10 hidden sm:block">
-          <Image
-            src={hero.src}
-            alt={hero.alt}
-            fill
-            priority
-            quality={90}
-            sizes="100vw"
-            style={{ objectPosition: hero.position }}
-            className="object-cover"
-          />
+        {/* Desktop: the painting is nudged right so the group stands clear of
+            the headline, and its left edge dissolves into the paper so the
+            shift never shows a seam. Below xl the art sits in its own panel
+            under the text so no face is ever behind copy. */}
+        <div className="absolute inset-0 -z-10 hidden overflow-hidden xl:block">
+          <div
+            className="absolute inset-0 translate-x-[15%] 2xl:translate-x-[13%]"
+            style={{
+              maskImage:
+                "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 9%, #000 26%)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 9%, #000 26%)",
+            }}
+          >
+            <Image
+              src={hero.src}
+              alt={hero.alt}
+              fill
+              priority
+              quality={90}
+              sizes="100vw"
+              style={{ objectPosition: "100% 58%" }}
+              className="object-cover"
+            />
+          </div>
         </div>
 
-        <div className="shell flex flex-col justify-center pb-2 pt-14 sm:min-h-[600px] sm:py-28">
-          <div className="max-w-2xl sm:max-w-[41%]">
+        <div className="shell flex flex-col justify-center pb-2 pt-14 sm:pt-20 xl:min-h-[600px] xl:py-28">
+          <div className="max-w-2xl xl:max-w-[41%]">
             <p className="eyebrow">Iowa State University</p>
-            <h1 className="display mt-5 text-[42px] text-ink sm:text-[56px] lg:text-[64px]">
+            <h1 className="display mt-5 text-[42px] text-ink sm:text-[56px] xl:text-[64px]">
               Find the clubs
               <br />
               that fit <span className="text-cardinal">you</span>.
             </h1>
-            <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ink-soft sm:text-[18px]">
+            <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ink-soft sm:text-[18px] xl:max-w-[25rem]">
               Iowa State has {clubs.length} student organizations. Tell us what
               you are studying and what you want out of one, and we will narrow
               it to the handful worth your time.
@@ -120,7 +131,7 @@ export default function LandingPage() {
             dissolve into the paper above, so text and art read as one scene
             while every face stays clear of the copy. */}
         <div
-          className="relative -mt-2 aspect-[5/4] sm:hidden"
+          className="relative -mt-2 aspect-[5/4] sm:aspect-[2/1] xl:hidden"
           style={{
             maskImage: "linear-gradient(to bottom, transparent 0%, #000 42%)",
             WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 42%)",
