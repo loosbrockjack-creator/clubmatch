@@ -715,3 +715,26 @@ Greek life. Reason: students should confirm what the AI guessed instead of trust
 list of clubs they never shaped. `/api/ai/picks` stays in the repo, unused, in case we want
 AI-picked clubs back as an extra section.
 
+## 2026-12-30: New-semester "Update selections" card, and footer feedback
+
+**Returning students get one quiet card per Iowa State term.** A small bottom-corner card
+("It's a new semester.", one link: Update selections, which goes to `/match` where their
+old answers are pre-filled) shows when a new term has opened since they last finished the
+quiz. Dismissing it or following the link records the term in localStorage
+(`clubmatch:refresh-seen:v1`), so it does not come back until the next term. It never shows
+on `/match`, `/login`, `/admin`, `/manage`, or for anyone who answered in the last 45 days.
+
+**Terms come from the registrar.** `lib/academic-calendar.ts` holds first-day-of-classes
+dates for fall and spring through spring 2032 (registrar.iastate.edu/calendar/future), and
+estimates later years from the registrar's calendar principles (within about a week).
+A term's window opens 14 days before classes start. Summer counts as part of spring, so a
+student hears about the new semester as fall approaches. Add rows when the registrar posts
+more. `active/execution/scripts/check-academic-calendar.mjs` checks the logic.
+
+**Art:** a face-free crop of the homepage watercolor (redbuds and the Campanile),
+`public/artwork/prompts/new-semester-redbud.jpg`, 75 KB, instead of the 3 MB originals.
+
+**Footer feedback:** a "Feedback?" block under the footer blurb, a mailto link to
+`CONTACT_EMAIL` (lib/site.ts) with the subject "ClubMatch feedback". Change the one
+constant to move feedback to another address.
+

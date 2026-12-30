@@ -53,6 +53,21 @@ export function SiteFooter() {
               office. Fit scores and category tags are ours, so check a
               group&apos;s own page before you show up.
             </p>
+            <div className="mt-6 max-w-sm border-t border-white/20 pt-5">
+              <h2 className="text-[13px] font-bold uppercase tracking-[0.12em] text-gold">
+                Feedback?
+              </h2>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-white/85">
+                Something broken, missing, or wrong? Tell us at{" "}
+                <a
+                  href={`mailto:${CONTACT_EMAIL}?subject=ClubMatch%20feedback`}
+                  className="link-on-cardinal font-semibold"
+                >
+                  {CONTACT_EMAIL}
+                </a>
+                .
+              </p>
+            </div>
           </div>
 
           {columns.map((column) => (

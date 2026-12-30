@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import { PolicyNotice } from "@/components/policy-notice";
+import { RefreshPrompt } from "@/components/refresh-prompt";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
@@ -47,6 +48,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <RefreshPrompt />
       </body>
     </html>
   );
