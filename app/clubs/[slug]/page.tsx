@@ -220,7 +220,7 @@ export default async function ClubDetailPage({
             (other.greek?.photo ? 0.5 : 0),
         }))
         .sort((a, b) => b.score - a.score || pairHash(a.club.slug) - pairHash(b.club.slug))
-        .slice(0, 3)
+        .slice(0, 4)
         .map((entry) => entry.club)
     : [];
 
@@ -261,7 +261,7 @@ export default async function ClubDetailPage({
     // Equal scores would otherwise fall back to the alphabet, which handed
     // every hobby club the same three "A" neighbors. Hash against this club.
     .sort((a, b) => b.score - a.score || tieBreak(club.slug, a.club.slug) - tieBreak(club.slug, b.club.slug))
-    .slice(0, 3)
+    .slice(0, 4)
     .map((entry) => entry.club);
   const similar = greek ? relatedChapters : related;
 
@@ -740,7 +740,7 @@ export default async function ClubDetailPage({
               <h2 className="display gold-rule text-[26px] text-ink">
                 {greek ? "Similar chapters" : "Similar clubs"}
               </h2>
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {similar.map((other) => (
                   <ClubCard key={other.id} club={other} />
                 ))}

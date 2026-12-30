@@ -18,7 +18,7 @@ function Welcome({ profile }: { profile: Profile }) {
   return (
     <div className="shell max-w-3xl pb-20 pt-14 sm:pt-20">
       <p className="eyebrow">Welcome to ClubMatch</p>
-      <h1 className="display mt-3 text-[38px] leading-tight text-cardinal sm:text-[52px]">
+      <h1 className="display mt-3 text-[38px] leading-tight text-cardinal sm:text-[42px] lg:text-[52px]">
         Set up your profile
       </h1>
       <div className="mt-5 h-[3px] w-12 bg-gold" />

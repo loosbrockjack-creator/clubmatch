@@ -38,15 +38,15 @@ export default function LoginPage() {
           aria-hidden
           className="absolute inset-y-0 left-0 -z-10 w-full bg-cardinal/90 [clip-path:polygon(0_0,100%_0,100%_100%,0_100%)] sm:w-[64%] sm:[clip-path:polygon(0_0,86%_0,100%_42%,78%_100%,0_100%)] lg:w-[56%]"
         />
-        <div className="shell flex min-h-[300px] items-center py-14 sm:min-h-[420px]">
-          <h1 className="display max-w-[11ch] text-[44px] leading-[1.02] text-white sm:max-w-[12ch] sm:text-[64px] lg:text-[76px]">
+        <div className="shell flex min-h-[300px] items-center py-14 lg:min-h-[420px]">
+          <h1 className="display max-w-[11ch] text-[44px] leading-[1.02] text-white sm:max-w-[12ch] sm:text-[52px] lg:text-[76px]">
             Your <span className="text-gold">clubs</span>, all in one place.
           </h1>
         </div>
       </section>
 
-      <section className="shell pb-12 pt-14 sm:pb-20 sm:pt-20">
-        <h2 className="display text-[38px] leading-tight text-cardinal sm:text-[56px]">
+      <section className="shell pb-12 pt-14 lg:pb-20 lg:pt-20">
+        <h2 className="display text-[38px] leading-tight text-cardinal lg:text-[56px]">
           Your ClubMatch account
         </h2>
         <p className="mt-5 max-w-3xl text-[16px] leading-relaxed text-ink-soft sm:text-[17px]">

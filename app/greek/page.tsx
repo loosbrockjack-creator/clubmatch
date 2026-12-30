@@ -42,7 +42,7 @@ export default function GreekPage() {
           </div>
         )}
 
-        <div className="on-cardinal shell flex min-h-[500px] flex-col justify-center py-20 sm:min-h-[560px] sm:py-24">
+        <div className="on-cardinal shell flex min-h-[500px] flex-col justify-center py-20 lg:min-h-[560px] lg:py-24">
           <div className="max-w-2xl">
             <nav aria-label="Breadcrumb">
               <ol className="flex items-center gap-1.5 text-[13px] font-medium">
@@ -59,10 +59,10 @@ export default function GreekPage() {
                 </li>
               </ol>
             </nav>
-            <h1 className="display mt-6 text-[42px] text-white sm:text-[64px]">
+            <h1 className="display mt-6 text-[42px] text-white sm:text-[48px] lg:text-[64px]">
               Find your <span className="text-gold">chapter</span>.
             </h1>
-            <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-white/90 sm:text-[18px]">
+            <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-white/90 lg:text-[18px]">
               Every fraternity and sorority at Iowa State, compared by council,
               housing, and philanthropy, in the chapters&apos; own words.
             </p>
@@ -97,7 +97,7 @@ export default function GreekPage() {
 
 function BrowserFallback() {
   return (
-    <div className="shell py-16 sm:py-24">
+    <div className="shell py-14 md:py-20 lg:py-24">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="skeleton h-[168px] rounded-[14px]" />

@@ -738,3 +738,17 @@ more. `active/execution/scripts/check-academic-calendar.mjs` checks the logic.
 `CONTACT_EMAIL` (lib/site.ts) with the subject "ClubMatch feedback". Change the one
 constant to move feedback to another address.
 
+
+## 2026-12-30: Half-screen layout, and copy without question counts
+
+**The desktop nav starts at 1024px, not 640px.** A half-screen Mac window is about 740px, where
+the full bar squeezed until the button wrapped. Below 1024px every page uses the phone header
+(logo, inbox, menu). Hero and page titles use the phone scale there too, and alignment matches
+the phone: homepage hero left, page headers centered.
+
+**Fixed card rows hold four.** Homepage clubs, homepage chapters (one per council), and similar
+clubs show 2x2 at half-screen and four across on desktop, so no row ends with a gap.
+
+**Site copy never says how many questions the quiz has.** The homepage still said six after the
+quiz grew. `npm run check:copy` fails on a count, and CLAUDE.md lists the copy to re-read when
+the product changes.

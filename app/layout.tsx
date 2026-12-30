@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s | ClubMatch",
   },
   description:
-    "Answer six quick questions and get a ranked shortlist from all of Iowa State's registered student organizations, matched to your major, goals, career interests, and schedule.",
+    "Take a short quiz and get a ranked shortlist from all of Iowa State's registered student organizations, matched to your major, goals, career interests, and schedule.",
 };
 
 export default function RootLayout({

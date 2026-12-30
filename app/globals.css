@@ -78,6 +78,12 @@
     padding-inline: 20px;
   }
 
+  @media (min-width: 640px) {
+    .shell {
+      padding-inline: 36px;
+    }
+  }
+
   @media (min-width: 768px) {
     .shell {
       padding-inline: 40px;

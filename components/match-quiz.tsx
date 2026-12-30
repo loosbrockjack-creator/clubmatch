@@ -529,6 +529,8 @@ export function MatchQuiz({ ai }: { ai: boolean }) {
     ),
   };
 
+  // Adding, removing, or changing a step? The homepage "How it works" describes
+  // this flow (app/page.tsx). See "Copy that describes the product" in CLAUDE.md.
   const surveySteps: QuizStep[] = [
     levelStep,
     {

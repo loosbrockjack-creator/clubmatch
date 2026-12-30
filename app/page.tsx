@@ -7,37 +7,45 @@ import { INTEREST_TILES, homepageArt } from "@/lib/photos";
 import { COUNCILS } from "@/lib/taxonomy";
 import { RollLink } from "@/components/ui/roll-link";
 
+/**
+ * "How it works". Mirrors the live flow: the quiz (surveySteps in
+ * components/match-quiz.tsx), the results page, and the club page. Change one of
+ * those and re-read this. Never state how many questions there are; that number
+ * moves. `npm run check:copy` catches it, and CLAUDE.md lists every such spot.
+ */
 const steps = [
   {
-    title: "Answer six questions",
-    body: "Major, career interests, what you want from a club, time, any communities you're looking for, and whether Greek life is on the table. About a minute.",
+    title: "Tell us about you",
+    body: "Your major, your goals, what you want from a club, and how much time you have. Upload a resume or LinkedIn PDF to fill in answers faster. About a minute.",
   },
   {
     title: "Get a ranked shortlist",
-    body: "Each club comes with a fit score and a plain explanation of why it surfaced for you.",
+    body: "Each club comes with a fit score and a plain explanation of why it surfaced for you. Communities and Greek life show up only if you ask for them.",
   },
   {
     title: "Decide with real detail",
-    body: "Compare what you would actually do week to week, then take the next step.",
+    body: "See what you would actually do and how much time it takes. Save the ones you like, then reach out or show up.",
   },
 ];
 
 /**
- * Hand-picked for range: a build team, a finance group, and a dance club.
+ * Hand-picked for range: a build team, a finance group, a dance club,
+ * and a sports club. Keep it at four so the 2x2 and 4-across grids stay even.
  * These are slugs from the live dataset, so they can go stale if the scrape
  * renames a club. FEATURED_FALLBACK keeps the section from silently emptying
  * out the way it did when the placeholder dataset was replaced.
  */
-const FEATURED_SLUGS = ["solar-car", "investment-group", "dubh"];
+const FEATURED_SLUGS = ["solar-car", "investment-group", "dubh", "boxing-club"];
 
 /**
- * One chapter per council style for range: a Panhellenic house, an IFC group
- * shot, and an NPHC chapter. Missing slugs backfill from other chapters.
+ * One chapter per council for range: Panhellenic, IFC, NPHC, and MGC. Four, so
+ * the grid stays even. Missing slugs backfill from other chapters.
  */
 const FEATURED_CHAPTERS = [
   "delta-gamma",
   "sigma-chi",
   "kappa-alpha-psi-fraternity-inc",
+  "sigma-lambda-beta-international-fraternity-inc",
 ];
 
 export default function LandingPage() {
@@ -105,15 +113,15 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="shell flex flex-col justify-center pb-2 pt-14 sm:pt-20 xl:min-h-[600px] xl:py-28">
+        <div className="shell flex flex-col justify-center pb-2 pt-14 sm:pb-8 xl:min-h-[600px] xl:py-28">
           <div className="max-w-2xl xl:max-w-[41%]">
             <p className="eyebrow">Iowa State University</p>
-            <h1 className="display mt-5 text-[42px] text-ink sm:text-[56px] xl:text-[64px]">
+            <h1 className="display mt-5 text-[42px] text-ink lg:text-[56px] xl:text-[64px]">
               Find the clubs
               <br />
               that fit <span className="text-cardinal">you</span>.
             </h1>
-            <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ink-soft sm:text-[18px] xl:max-w-[25rem]">
+            <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ink-soft xl:max-w-[25rem] xl:text-[18px]">
               Iowa State has {clubs.length} student organizations. Tell us what
               you are studying and what you want out of one, and we will narrow
               it to the handful worth your time.
@@ -160,7 +168,7 @@ export default function LandingPage() {
 
       {/* ---- Browse by interest ---------------------------------------- */}
       <div className="hero-continue">
-      <section className="shell py-16 sm:py-24">
+      <section className="shell py-14 md:py-20 lg:py-24">
         <div className="max-w-2xl">
           <h2 className="display gold-rule text-[30px] text-ink sm:text-[38px]">
             Start with what you are into
@@ -215,7 +223,7 @@ export default function LandingPage() {
 
       {/* ---- Greek life ------------------------------------------------ */}
       <section className="border-y border-line bg-muted">
-        <div className="shell py-16 sm:py-24">
+        <div className="shell py-14 md:py-20 lg:py-24">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <h2 className="display gold-rule text-[30px] text-ink sm:text-[38px]">
@@ -245,7 +253,7 @@ export default function LandingPage() {
             </dl>
           </div>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {featuredChapters.map((club) => (
               <ClubCard key={club.id} club={club} />
             ))}
@@ -261,7 +269,7 @@ export default function LandingPage() {
       {/* ---- Cardinal panel over photo --------------------------------- */}
       {/* Iowa State's signature block: a solid cardinal card offset over an  */}
       {/* image, rather than text laid on top of it.                         */}
-      <section className="shell py-16 sm:py-24">
+      <section className="shell py-14 md:py-20 lg:py-24">
         <div className="relative lg:grid lg:grid-cols-12 lg:items-center">
           <div className="on-cardinal panel-cardinal relative z-10 p-9 sm:p-12 lg:col-span-5 lg:col-start-1 lg:row-start-1">
             <p className="eyebrow">Not sure where to start?</p>
@@ -270,7 +278,7 @@ export default function LandingPage() {
             </h2>
             <p className="mt-5 text-[15px] leading-relaxed text-white/90">
               Scrolling {clubs.length} names in a directory is how good groups
-              get missed. Six questions get you a ranked shortlist with the
+              get missed. A short quiz gets you a ranked shortlist with the
               reasoning shown, so you can tell a real fit from a long list.
             </p>
             <RollLink href="/match" variant="on-cardinal" className="mt-8">
@@ -295,7 +303,7 @@ export default function LandingPage() {
 
       {/* ---- How it works ---------------------------------------------- */}
       <section id="how-it-works" className="border-y border-line bg-muted">
-        <div className="shell py-16 sm:py-24">
+        <div className="shell py-14 md:py-20 lg:py-24">
           <h2 className="display gold-rule text-[30px] text-cardinal sm:text-[38px]">
             How it works
           </h2>
@@ -318,7 +326,7 @@ export default function LandingPage() {
       </section>
 
       {/* ---- Featured clubs -------------------------------------------- */}
-      <section className="shell py-16 sm:py-24">
+      <section className="shell py-14 md:py-20 lg:py-24">
         <div className="max-w-2xl">
           <h2 className="display gold-rule text-[30px] text-ink sm:text-[38px]">
             A sample of what is inside
@@ -328,7 +336,7 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((club) => (
             <ClubCard key={club.id} club={club} />
           ))}

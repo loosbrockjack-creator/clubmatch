@@ -92,7 +92,7 @@ const GREEK_BONUS = { exact: 22, either: 16 } as const;
 const GREEK_FOCUS_BONUS = 10;
 
 /** How many chapters Results suggests; /greek is where to browse every one. */
-export const GREEK_SUGGESTIONS = 3;
+export const GREEK_SUGGESTIONS = 4;
 
 /** How many opt-in community clubs Results suggests. */
 export const COMMUNITY_SUGGESTIONS = 6;

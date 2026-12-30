@@ -126,6 +126,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Copy that describes the product
+Some copy explains how ClubMatch works, so it goes stale when the product changes. Any time you
+change the quiz steps, results, scoring, club page actions, or accounts, re-read these in the
+same change and update what no longer matches. Tell Jack what you changed.
+- Homepage "How it works" and the cardinal panel: `app/page.tsx`
+- Site description for search and link previews: `app/layout.tsx`
+- Quiz text, including "About a minute": `components/match-quiz.tsx`, `components/refresh-prompt.tsx`
+- What we collect and why: `app/privacy/page.tsx`
+- `active/research/docs/04_UX_FLOWS.md` and `06_MATCHING_LOGIC.md`
+
+Never put a question or step count in site copy. Run `npm run check:copy` before shipping.
+
 ## Workspace layout
 The global rule is root = `CLAUDE.md` + `active/` + `.env`. This repo is a Next.js app deployed
 by Vercel from the repo root, so the framework files stay at root as an exception: `app/`,

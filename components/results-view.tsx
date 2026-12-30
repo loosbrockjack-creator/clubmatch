@@ -201,9 +201,9 @@ export function ResultsView({ ai }: { ai: boolean }) {
   return (
     <>
       <div className="border-b border-line bg-muted">
-        <div className="shell py-10 sm:py-14">
+        <div className="shell py-10 lg:py-14">
           <div className="mx-auto max-w-4xl text-center">
-            <h1 className="display text-[36px] text-ink sm:text-[52px]">
+            <h1 className="display text-[36px] text-ink sm:text-[40px] lg:text-[52px]">
               Your best <span className="text-cardinal">matches</span>
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-ink-soft">
@@ -394,7 +394,7 @@ export function ResultsView({ ai }: { ai: boolean }) {
                   line up best with your answers, but houses and people are
                   what decide it, so compare a few.
                 </p>
-                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                   {chapters.map((result) => (
                     <ClubCard key={result.club.id} club={result.club} />
                   ))}

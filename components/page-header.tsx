@@ -19,7 +19,7 @@ export function PageHeader({
 }) {
   return (
     <div className="border-b border-line bg-muted">
-      <div className="shell py-10 text-center sm:py-14">
+      <div className="shell py-10 text-center lg:py-14">
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center justify-center gap-1.5 text-[13px] font-medium">
             <li>
@@ -55,7 +55,7 @@ export function PageHeader({
         </nav>
 
         <h1
-          className="display mx-auto mt-6 max-w-3xl text-[36px] text-ink sm:text-[52px]"
+          className="display mx-auto mt-6 max-w-3xl text-[36px] text-ink sm:text-[40px] lg:text-[52px]"
         >
           {title}
         </h1>

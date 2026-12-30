@@ -138,7 +138,7 @@ export function GreekBrowser() {
   return (
     <>
       {/* ---- Councils -------------------------------------------------- */}
-      <section className="shell py-16 sm:py-24">
+      <section className="shell py-14 md:py-20 lg:py-24">
         <div className="max-w-2xl">
           <h2 className="display gold-rule text-[30px] text-ink sm:text-[38px]">
             Four councils, four ways to join

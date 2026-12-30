@@ -46,7 +46,7 @@ export function SiteHeader() {
       <div className="border-b border-line">
         <div
           className={`shell h-[68px] items-center gap-4 ${
-            onMatch ? "flex justify-between" : "flex justify-between sm:grid sm:grid-cols-[1fr_auto_1fr]"
+            onMatch ? "flex justify-between" : "flex justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]"
           }`}
         >
           <Link
@@ -66,7 +66,7 @@ export function SiteHeader() {
             <>
               <nav
                 aria-label="Main"
-                className="hidden items-center gap-2 sm:flex"
+                className="hidden items-center gap-2 lg:flex"
               >
                 {links.map((link) => {
                   const active = pathname.startsWith(link.href);
@@ -83,7 +83,7 @@ export function SiteHeader() {
                 })}
               </nav>
 
-              <div className="hidden items-center justify-self-end sm:flex">
+              <div className="hidden items-center justify-self-end lg:flex">
                 <AccountMenu />
                 <InboxLink className="mr-3 ml-1" />
                 <Link href="/match" className="btn btn-primary h-10 gap-2 px-5 text-[14px]">
@@ -92,7 +92,7 @@ export function SiteHeader() {
                 </Link>
               </div>
 
-              <div className="-mr-2 flex items-center gap-1 sm:hidden">
+              <div className="-mr-2 flex items-center gap-1 lg:hidden">
                 <InboxLink className="h-11 w-11" />
                 <button
                   type="button"
@@ -131,14 +131,14 @@ export function SiteHeader() {
             aria-hidden
             data-open={open}
             onClick={() => setOpen(false)}
-            className="mobile-nav-scrim sm:hidden"
+            className="mobile-nav-scrim lg:hidden"
           />
           <nav
             id="mobile-nav"
             aria-label="Menu"
             data-open={open}
             inert={!open}
-            className="mobile-nav sm:hidden"
+            className="mobile-nav lg:hidden"
           >
             <div className="mobile-nav-inner">
               <div className="shell flex flex-col py-2">
