@@ -6,6 +6,7 @@ import { clubs } from "@/lib/clubs";
 import { INTEREST_TILES, homepageArt } from "@/lib/photos";
 import { COUNCILS } from "@/lib/taxonomy";
 import { RollLink } from "@/components/ui/roll-link";
+import { HeroScroll } from "@/components/hero-scroll";
 
 const steps = [
   {
@@ -72,12 +73,19 @@ export default function LandingPage() {
   return (
     <>
       {/* ---- Hero ------------------------------------------------------ */}
-      <section className="relative isolate overflow-hidden bg-[#f6efe2]">
+      <section
+        id="hero"
+        className="hero-paper relative isolate overflow-hidden"
+      >
+        <HeroScroll />
         {/* Desktop: the painting is nudged right so the group stands clear of
             the headline, and its left edge dissolves into the paper so the
-            shift never shows a seam. Below xl the art sits in its own panel
-            under the text so no face is ever behind copy. */}
-        <div className="absolute inset-0 -z-10 hidden overflow-hidden xl:block">
+            shift never shows a seam. Its bottom edge bleeds into the page
+            (hero-bleed), and a blurred copy fades in as you scroll so the
+            paint looks like it is soaking down into the next section. Below
+            xl the art sits in its own panel under the text so no face is ever
+            behind copy. */}
+        <div className="hero-bleed absolute inset-0 -z-10 hidden overflow-hidden xl:block">
           <div
             className="absolute inset-0 translate-x-[15%] 2xl:translate-x-[13%]"
             style={{
@@ -97,6 +105,17 @@ export default function LandingPage() {
               style={{ objectPosition: "100% 58%" }}
               className="object-cover"
             />
+            <div className="hero-veil absolute inset-0" aria-hidden>
+              <Image
+                src={hero.src}
+                alt=""
+                fill
+                quality={90}
+                sizes="100vw"
+                style={{ objectPosition: "100% 58%" }}
+                className="object-cover"
+              />
+            </div>
           </div>
         </div>
 
@@ -127,25 +146,40 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Phone: a taller crop centred on the group. Its sky and branches
-            dissolve into the paper above, so text and art read as one scene
-            while every face stays clear of the copy. */}
-        <div
-          className="relative -mt-2 aspect-[5/4] sm:aspect-[2/1] xl:hidden"
-          style={{
-            maskImage: "linear-gradient(to bottom, transparent 0%, #000 42%)",
-            WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 42%)",
-          }}
-        >
-          <Image
-            src={hero.src}
-            alt={hero.alt}
-            fill
-            quality={90}
-            sizes="100vw"
-            style={{ objectPosition: "62% 70%" }}
-            className="object-cover"
-          />
+        {/* Below xl: a taller crop centred on the group. Its sky and branches
+            dissolve into the paper above and its bottom bleeds into the page,
+            so text and art read as one scene while every face stays clear of
+            the copy. */}
+        <div className="hero-bleed relative -mt-2 aspect-[5/4] sm:aspect-[2/1] xl:hidden">
+          <div
+            className="absolute inset-0"
+            style={{
+              maskImage: "linear-gradient(to bottom, transparent 0%, #000 42%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, transparent 0%, #000 42%)",
+            }}
+          >
+            <Image
+              src={hero.src}
+              alt={hero.alt}
+              fill
+              quality={90}
+              sizes="100vw"
+              style={{ objectPosition: "62% 70%" }}
+              className="object-cover"
+            />
+            <div className="hero-veil absolute inset-0" aria-hidden>
+              <Image
+                src={hero.src}
+                alt=""
+                fill
+                quality={90}
+                sizes="100vw"
+                style={{ objectPosition: "62% 70%" }}
+                className="object-cover"
+              />
+            </div>
+          </div>
         </div>
       </section>
 

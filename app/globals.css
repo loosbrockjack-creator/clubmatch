@@ -84,6 +84,51 @@
     }
   }
 
+  /* ---- Hero watercolor bleed ----------------------------------------- */
+
+  /* Paper at the top, easing to the white page over the last 150px so the
+     painting never ends on a hard line. */
+  .hero-paper {
+    background: linear-gradient(
+      to bottom,
+      #f6efe2 0,
+      #f6efe2 calc(100% - 150px),
+      var(--color-canvas) 100%
+    );
+  }
+
+  /* An uneven, blotchy fade: a base linear fade plus soft blobs that trail
+     lower at different points, like wet paint soaking into paper. */
+  .hero-bleed {
+    --bleed:
+      radial-gradient(ellipse 26% 30% at 8% 100%, rgba(0, 0, 0, 0.7), transparent 72%),
+      radial-gradient(ellipse 20% 24% at 29% 100%, rgba(0, 0, 0, 0.5), transparent 72%),
+      radial-gradient(ellipse 24% 34% at 54% 100%, rgba(0, 0, 0, 0.65), transparent 72%),
+      radial-gradient(ellipse 18% 22% at 76% 100%, rgba(0, 0, 0, 0.45), transparent 72%),
+      radial-gradient(ellipse 22% 30% at 95% 100%, rgba(0, 0, 0, 0.6), transparent 72%),
+      linear-gradient(to bottom, #000 0%, #000 50%, rgba(0, 0, 0, 0.45) 72%, transparent 90%);
+    -webkit-mask-image: var(--bleed);
+    mask-image: var(--bleed);
+  }
+
+  /* Blurred copy of the painting, driven by --hero-p from HeroScroll. It
+     appears over the lower half and drifts up a touch as the page scrolls. */
+  .hero-veil {
+    opacity: var(--hero-p, 0);
+    transform: translateY(calc(var(--hero-p, 0) * -18px)) scale(1.06);
+    filter: blur(11px);
+    will-change: opacity, transform;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 28%, #000 70%);
+    mask-image: linear-gradient(to bottom, transparent 28%, #000 70%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-veil {
+      display: none;
+    }
+  }
+
   /* ---- Display type -------------------------------------------------- */
 
   .display {
