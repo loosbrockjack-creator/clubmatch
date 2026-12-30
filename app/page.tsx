@@ -6,7 +6,6 @@ import { clubs } from "@/lib/clubs";
 import { INTEREST_TILES, homepageArt } from "@/lib/photos";
 import { COUNCILS } from "@/lib/taxonomy";
 import { RollLink } from "@/components/ui/roll-link";
-import { HeroScroll } from "@/components/hero-scroll";
 
 const steps = [
   {
@@ -77,14 +76,12 @@ export default function LandingPage() {
         id="hero"
         className="hero-paper relative isolate overflow-hidden"
       >
-        <HeroScroll />
         {/* Desktop: the painting is nudged right so the group stands clear of
             the headline, and its left edge dissolves into the paper so the
-            shift never shows a seam. Its bottom edge bleeds into the page
-            (hero-bleed), and a blurred copy fades in as you scroll so the
-            paint looks like it is soaking down into the next section. Below
-            xl the art sits in its own panel under the text so no face is ever
-            behind copy. */}
+            shift never shows a seam. Its bottom edge bleeds into the paper
+            (hero-bleed) and the paper carries on under the next section
+            (hero-continue). Below xl the art sits in its own panel under the
+            text so no face is ever behind copy. */}
         <div className="hero-bleed absolute inset-0 -z-10 hidden overflow-hidden xl:block">
           <div
             className="absolute inset-0 translate-x-[15%] 2xl:translate-x-[13%]"
@@ -105,17 +102,6 @@ export default function LandingPage() {
               style={{ objectPosition: "100% 58%" }}
               className="object-cover"
             />
-            <div className="hero-veil absolute inset-0" aria-hidden>
-              <Image
-                src={hero.src}
-                alt=""
-                fill
-                quality={90}
-                sizes="100vw"
-                style={{ objectPosition: "100% 58%" }}
-                className="object-cover"
-              />
-            </div>
           </div>
         </div>
 
@@ -168,22 +154,12 @@ export default function LandingPage() {
               style={{ objectPosition: "62% 70%" }}
               className="object-cover"
             />
-            <div className="hero-veil absolute inset-0" aria-hidden>
-              <Image
-                src={hero.src}
-                alt=""
-                fill
-                quality={90}
-                sizes="100vw"
-                style={{ objectPosition: "62% 70%" }}
-                className="object-cover"
-              />
-            </div>
           </div>
         </div>
       </section>
 
       {/* ---- Browse by interest ---------------------------------------- */}
+      <div className="hero-continue">
       <section className="shell py-16 sm:py-24">
         <div className="max-w-2xl">
           <h2 className="display gold-rule text-[30px] text-ink sm:text-[38px]">
@@ -235,6 +211,7 @@ export default function LandingPage() {
           ))}
         </div>
       </section>
+      </div>
 
       {/* ---- Greek life ------------------------------------------------ */}
       <section className="border-y border-line bg-muted">
