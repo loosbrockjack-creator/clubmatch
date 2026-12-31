@@ -752,3 +752,10 @@ clubs show 2x2 at half-screen and four across on desktop, so no row ends with a 
 **Site copy never says how many questions the quiz has.** The homepage still said six after the
 quiz grew. `npm run check:copy` fails on a count, and CLAUDE.md lists the copy to re-read when
 the product changes.
+
+## 2026-12-30: Painting fills the stacked hero
+
+Below 1280px the homepage painting covers the whole hero instead of fading into beige under the
+text. The source art stops at the treetops, so `active/execution/scripts/build-tall-hero.py`
+continues its sky, paper, and tower upward and reuses its branch in the top corner. If the hero
+painting is replaced, rerun the script (its crop and tower positions are set for this one).

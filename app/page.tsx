@@ -16,11 +16,11 @@ import { RollLink } from "@/components/ui/roll-link";
 const steps = [
   {
     title: "Tell us about you",
-    body: "Your major, your goals, what you want from a club, and how much time you have. Upload a resume or LinkedIn PDF to fill in answers faster. About a minute.",
+    body: "Answer some questions regarding you and your goals. Upload a resume or LinkedIn profile to pre-fill selections.",
   },
   {
     title: "Get a ranked shortlist",
-    body: "Each club comes with a fit score and a plain explanation of why it surfaced for you. Communities and Greek life show up only if you ask for them.",
+    body: "Each club comes with a fit score and an explanation of why it might be of interest to you.",
   },
   {
     title: "Decide with real detail",
@@ -88,8 +88,7 @@ export default function LandingPage() {
             the headline, and its left edge dissolves into the paper so the
             shift never shows a seam. Its bottom edge bleeds into the paper
             (hero-bleed) and the paper carries on under the next section
-            (hero-continue). Below xl the art sits in its own panel under the
-            text so no face is ever behind copy. */}
+            (hero-continue). */}
         <div className="hero-bleed absolute inset-0 -z-10 hidden overflow-hidden xl:block">
           <div
             className="absolute inset-0 translate-x-[15%] 2xl:translate-x-[13%]"
@@ -140,29 +139,35 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Below xl: a taller crop centred on the group. Its sky and branches
-            dissolve into the paper above and its bottom bleeds into the page,
-            so text and art read as one scene while every face stays clear of
-            the copy. */}
-        <div className="hero-bleed relative -mt-2 aspect-[5/4] sm:aspect-[2/1] xl:hidden">
-          <div
-            className="absolute inset-0"
-            style={{
-              maskImage: "linear-gradient(to bottom, transparent 0%, #000 42%)",
-              WebkitMaskImage:
-                "linear-gradient(to bottom, transparent 0%, #000 42%)",
-            }}
-          >
-            <Image
-              src={hero.src}
-              alt={hero.alt}
-              fill
-              quality={90}
-              sizes="100vw"
-              style={{ objectPosition: "62% 70%" }}
-              className="object-cover"
-            />
-          </div>
+        {/* Below xl: the same painting, continued upward so it fills the whole
+            hero (active/execution/scripts/build-tall-hero.py). Anchored to the
+            bottom; the spacer keeps the copy clear of every face. */}
+        <div aria-hidden className="aspect-[5/4] sm:aspect-[2/1] xl:hidden" />
+        <div className="hero-tall absolute inset-0 -z-10 xl:hidden">
+          <Image
+            src="/artwork/homepage/hero/homepage-hero-tall-phone.jpg"
+            alt={hero.alt}
+            fill
+            quality={90}
+            sizes="100vw"
+            className="object-cover object-bottom sm:hidden"
+          />
+          <Image
+            src="/artwork/homepage/hero/homepage-hero-tall.jpg"
+            alt={hero.alt}
+            fill
+            quality={90}
+            sizes="100vw"
+            className="hidden object-cover object-bottom sm:block"
+          />
+          <Image
+            src="/artwork/homepage/hero/homepage-hero-branch.jpg"
+            alt=""
+            width={720}
+            height={185}
+            quality={90}
+            className="absolute right-0 top-0 h-auto w-[58%] mix-blend-multiply sm:w-[46%]"
+          />
         </div>
       </section>
 
@@ -277,9 +282,9 @@ export default function LandingPage() {
               Most students never find their club.
             </h2>
             <p className="mt-5 text-[15px] leading-relaxed text-white/90">
-              Scrolling {clubs.length} names in a directory is how good groups
-              get missed. A short quiz gets you a ranked shortlist with the
-              reasoning shown, so you can tell a real fit from a long list.
+              Scrolling {clubs.length} names in a directory is how great
+              groups get missed. Take a short quiz and get a narrowed shortlist
+              tailored to you.
             </p>
             <RollLink href="/match" variant="on-cardinal" className="mt-8">
               Take the quiz

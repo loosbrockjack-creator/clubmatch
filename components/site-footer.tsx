@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { clubs } from "@/lib/clubs";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { FooterCanvas } from "./footer-canvas";
 
@@ -46,12 +45,8 @@ export function SiteFooter() {
               Iowa State University
             </p>
             <p className="mt-6 max-w-sm text-[14px] leading-relaxed text-white/85">
-              An independent student project, not affiliated with or endorsed
-              by Iowa State University. It covers{" "}
-              {clubs.length} organizations from Iowa State&apos;s student
-              organization directory and its Sorority and Fraternity Engagement
-              office. Fit scores and category tags are ours, so check a
-              group&apos;s own page before you show up.
+              An independent student project not affiliated with or endorsed
+              by Iowa State University.
             </p>
             <div className="mt-6 max-w-sm border-t border-white/20 pt-5">
               <h2 className="text-[13px] font-bold uppercase tracking-[0.12em] text-gold">

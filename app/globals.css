@@ -114,6 +114,13 @@
     background-repeat: repeat, no-repeat;
   }
 
+  /* Stacked hero: only the very bottom melts into the paper below. */
+  .hero-tall {
+    --melt: linear-gradient(to bottom, #000 calc(100% - 14vw), transparent 100%);
+    -webkit-mask-image: var(--melt);
+    mask-image: var(--melt);
+  }
+
   /* An uneven, blotchy fade: a base linear fade plus soft blobs that trail
      lower at different points, like wet paint soaking into paper. */
   .hero-bleed {
