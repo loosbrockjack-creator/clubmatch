@@ -618,31 +618,37 @@ export default async function ClubDetailPage({
             )}
 
             <div className="mt-6 space-y-4">
+              {/* Label column beside a chip column, so chips that wrap line up
+                  under the first chip instead of under the label. */}
               {(majors.length > 0 || club.openToAllMajors) && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="w-full text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted sm:w-[104px]">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted sm:w-[104px] sm:shrink-0 sm:leading-[30px]">
                     Majors
                   </span>
-                  {majors.map((major) => (
-                    <span key={major} className="chip">
-                      {major}
-                    </span>
-                  ))}
-                  {club.openToAllMajors && (
-                    <span className="chip chip-cardinal">Open to all majors</span>
-                  )}
+                  <div className="flex min-w-0 flex-wrap gap-2">
+                    {majors.map((major) => (
+                      <span key={major} className="chip">
+                        {major}
+                      </span>
+                    ))}
+                    {club.openToAllMajors && (
+                      <span className="chip chip-cardinal">Open to all majors</span>
+                    )}
+                  </div>
                 </div>
               )}
               {club.careerPaths.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="w-full text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted sm:w-[104px]">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted sm:w-[104px] sm:shrink-0 sm:leading-[30px]">
                     Careers
                   </span>
-                  {club.careerPaths.map((id) => (
-                    <span key={id} className="chip">
-                      {CAREER_BY_ID[id].label}
-                    </span>
-                  ))}
+                  <div className="flex min-w-0 flex-wrap gap-2">
+                    {club.careerPaths.map((id) => (
+                      <span key={id} className="chip">
+                        {CAREER_BY_ID[id].label}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

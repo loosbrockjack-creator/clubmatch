@@ -789,3 +789,8 @@ read access. Collected means after refunds and before Stripe's fees. Clubs are s
 
 **Growth chart:** the third line is a neutral gray on purpose, to avoid adding a color. Lines carry
 end labels and a table view, so color is never the only cue.
+
+## 2026-12-31: Residence hall houses are unlisted
+Floor cabinets (names ending in a hall, e.g. "Anders House (Barton)") are left out of Explore,
+search, matching, counts and the sitemap, because only residents can join. Their pages still work
+by direct link. The rule is `HALL_HOUSE` in `lib/clubs.ts`. Hall councils stay listed.

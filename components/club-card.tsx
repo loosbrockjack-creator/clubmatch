@@ -75,34 +75,38 @@ export function ClubCard({
           {club.tagline}
         </p>
 
-        {/* Each fact stays on one line. When a card is too narrow for both,
-            the second drops down whole instead of breaking mid-phrase. */}
-        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-5 text-[13px] text-ink-muted">
-          {club.greek ? (
-            // SFE publishes no time commitment for chapters, so the footer
-            // carries what it does publish: housing and the chapter's focus.
-            <>
-              {club.greek.housed !== null && (
-                <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                  <House size={13.5} strokeWidth={1.75} aria-hidden />
-                  {club.greek.housed ? "Chapter house" : "No chapter house"}
+        {/* Always one line. A second fact that does not fit wraps below the
+            fixed height and is clipped, so it never becomes a second row. */}
+        <div className="mt-auto pt-5 text-[13px] text-ink-muted">
+          <div className="flex h-5 flex-wrap items-center gap-x-4 overflow-hidden">
+            {club.greek ? (
+              // SFE publishes no time commitment for chapters, so the footer
+              // carries what it does publish: housing and the chapter's focus.
+              <>
+                {club.greek.housed !== null && (
+                  <span className="inline-flex h-5 items-center gap-2 whitespace-nowrap">
+                    <House size={13.5} strokeWidth={1.75} aria-hidden />
+                    {club.greek.housed ? "Chapter house" : "No chapter house"}
+                  </span>
+                )}
+                {club.greek.affiliations[0] && (
+                  <span className="ml-auto h-5 whitespace-nowrap">
+                    {club.greek.affiliations[0]}
+                  </span>
+                )}
+              </>
+            ) : (
+              <>
+                <span className="inline-flex h-5 items-center gap-2 whitespace-nowrap">
+                  <Clock size={13.5} strokeWidth={1.75} aria-hidden />
+                  {COMMITMENT_SHORT[club.commitmentLevel]}
                 </span>
-              )}
-              {club.greek.affiliations[0] && (
-                <span className="min-w-0 truncate">{club.greek.affiliations[0]}</span>
-              )}
-            </>
-          ) : (
-            <>
-              <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                <Clock size={13.5} strokeWidth={1.75} aria-hidden />
-                {COMMITMENT_SHORT[club.commitmentLevel]}
-              </span>
-              {club.openToAllMajors && (
-                <span className="whitespace-nowrap">Open to all majors</span>
-              )}
-            </>
-          )}
+                {club.openToAllMajors && (
+                  <span className="h-5 whitespace-nowrap">Open to all majors</span>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </div>
     </article>

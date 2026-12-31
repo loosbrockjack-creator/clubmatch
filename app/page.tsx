@@ -121,7 +121,7 @@ export default function LandingPage() {
               that fit <span className="text-cardinal">you</span>.
             </h1>
             <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ink-soft xl:max-w-[25rem] xl:text-[18px]">
-              Iowa State has {clubs.length} student organizations. Tell us what
+              Explore {clubs.length} Iowa State student organizations. Tell us what
               you are studying and what you want out of one, and we will narrow
               it to the handful worth your time.
             </p>
