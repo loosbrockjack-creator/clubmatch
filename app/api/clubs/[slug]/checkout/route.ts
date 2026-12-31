@@ -59,19 +59,23 @@ export async function POST(request: Request, { params }: Ctx) {
       ...(account?.stripe_customer_id && account.claimed_by === user.id
         ? { customer: account.stripe_customer_id }
         : { customer_email: user.email }),
+      // One shared product for every club once STRIPE_PRICE_ID is set. Without
+      // it, Stripe would add a new product to the catalog at every checkout.
       line_items: [
-        {
-          quantity: 1,
-          price_data: {
-            currency: "usd",
-            unit_amount: CLAIM_PRICE_CENTS,
-            recurring: { interval: "month", interval_count: CLAIM_INTERVAL_MONTHS },
-            product_data: {
-              name: `ClubMatch page for ${club.name}`,
-              description: "Billed every 6 months until you cancel.",
+        process.env.STRIPE_PRICE_ID
+          ? { quantity: 1, price: process.env.STRIPE_PRICE_ID }
+          : {
+              quantity: 1,
+              price_data: {
+                currency: "usd",
+                unit_amount: CLAIM_PRICE_CENTS,
+                recurring: { interval: "month", interval_count: CLAIM_INTERVAL_MONTHS },
+                product_data: {
+                  name: `ClubMatch page for ${club.name}`,
+                  description: "Billed every 6 months until you cancel.",
+                },
+              },
             },
-          },
-        },
       ],
       metadata,
       subscription_data: { metadata },

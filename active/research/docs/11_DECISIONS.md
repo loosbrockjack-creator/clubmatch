@@ -664,6 +664,8 @@ dashboard.
 
 ## Owner outreach tab in /admin (2026-12-21)
 
+*Removed 2026-12-30, see "Owner dashboard rebuilt". The contacts table and load script stay.*
+
 **Jack can email club exec boards from the owner dashboard.** New Outreach tab: contacts
 grouped by club, filter by college, status and key officers, and per person an Outlook
 button (compose window prefilled with address, subject, body), a Send button (Resend, one
@@ -760,3 +762,29 @@ text. The source art stops at the treetops and fades to blank on the left, so
 `active/execution/scripts/build-tall-hero.py` finishes it from our own covers: the Campanile's
 top (geology-club) and spring trees (bates-house-willow). Cream stays only behind the copy. If the hero
 painting is replaced, rerun the script (its crop and tower positions are set for this one).
+
+## 2026-12-30: Owner dashboard rebuilt
+
+**Four pages: Overview, Students, Clubs, Revenue.** The layout is adapted from Kestrel (MIT, Code
+and Chill) in ClubMatch colors, full screen without the site header, light by default with a dark
+toggle. Styles are scoped to `.adm-root` in `app/admin/admin.css`. The `motion` package was added
+for it. Unclaimed clubs (the old Demand tab) are a view inside Clubs.
+
+**Claims and reports live in the owner's inbox** (`/api/owner-inbox`), read live rather than copied
+into messages, and count toward the unread dot. Reports now go through `/api/reports`, which also
+emails the owner, at most three emails an hour per reporter. The outreach tab is gone.
+
+**One status per student.** Unfinished (no profile), New (joined in 7 days), Active (seen in 30),
+Quiet. "Seen" is the newest session activity from `admin_last_seen()` (migration 0017), accurate to
+about an hour, because the last sign-in barely moves when sessions last for months. Without the
+migration the dashboard still works and says it is showing sign-ins.
+
+**One standing per club.** Past due, Canceling, Lapsed, Quiet (no event or profile edit in 30 days),
+Active. Paid or free is separate. The demo club is labeled and left out of every total.
+
+**Revenue is read from Stripe on each load, not stored.** The key needs Charges and Subscriptions
+read access. Collected means after refunds and before Stripe's fees. Clubs are still free.
+`STRIPE_PRICE_ID`, when set, makes checkout use one shared price.
+
+**Growth chart:** the third line is a neutral gray on purpose, to avoid adding a color. Lines carry
+end labels and a table view, so color is never the only cue.

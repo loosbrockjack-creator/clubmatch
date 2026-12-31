@@ -486,12 +486,20 @@ export async function toggleMembership(slug: string): Promise<string | null> {
   return null;
 }
 
+/** Goes through the server, not straight to the table, so the owner hears about it. */
 export async function reportProfile(target: string, reason: string): Promise<string | null> {
-  const sb = getSupabase();
-  const userId = state.userId;
-  if (!sb || !userId) return "You're signed out.";
-  const { error } = await sb.from("reports").insert({ reporter: userId, target, reason });
-  return error ? "Couldn't send the report. Try again." : null;
+  const token = (await getSupabase()?.auth.getSession())?.data.session?.access_token;
+  if (!token || !state.userId) return "You're signed out.";
+  try {
+    const res = await fetch("/api/reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ target, reason }),
+    });
+    return res.ok ? null : "Couldn't send the report. Try again.";
+  } catch {
+    return "Couldn't send the report. Try again.";
+  }
 }
 
 export async function deleteAccount(): Promise<string | null> {

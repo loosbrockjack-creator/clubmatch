@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { signOut, useAccount } from "@/lib/account";
-import { refreshUnread, useOfficerClubs, useUnreadCount } from "@/lib/club-client";
+import { refreshUnread, useOfficerClubs, useOwnerInbox, useUnreadCount } from "@/lib/club-client";
 import { getClubSummary } from "@/lib/clubs";
 
 /** Header inbox icon with an unread dot. Renders nothing when signed out. */
@@ -73,6 +73,7 @@ export function AccountMenu() {
     setOpenOn((typeof next === "function" ? next(open) : next) ? pathname : null);
   const ref = useRef<HTMLDivElement>(null);
   const officerClubs = useOfficerClubs();
+  const isOwner = useOwnerInbox() !== null;
 
   useEffect(() => {
     if (!open) return;
@@ -140,6 +141,7 @@ export function AccountMenu() {
             ...(profile ? [{ href: `/students/${profile.id}`, label: "View my profile" }] : []),
             { href: "/inbox", label: "Inbox" },
             ...manageItems,
+            ...(isOwner ? [{ href: "/admin", label: "Admin dashboard" }] : []),
           ].map((item) => (
             <Link
               key={item.href}
@@ -173,6 +175,7 @@ export function MobileAccountLinks({ onNavigate }: { onNavigate: () => void }) {
   const account = useAccount();
   const router = useRouter();
   const officerClubs = useOfficerClubs();
+  const isOwner = useOwnerInbox() !== null;
 
   if (account.status !== "signed-in") {
     return (
@@ -199,6 +202,11 @@ export function MobileAccountLinks({ onNavigate }: { onNavigate: () => void }) {
           Manage {getClubSummary(slug)?.name ?? "club"}
         </Link>
       ))}
+      {isOwner && (
+        <Link href="/admin" onClick={onNavigate} className="border-b border-line py-3.5 text-[16px] font-semibold text-ink">
+          Admin dashboard
+        </Link>
+      )}
       <button
         type="button"
         onClick={async () => {

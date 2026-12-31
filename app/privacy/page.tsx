@@ -23,7 +23,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <p>
           With an account we store your Iowa State email, the profile details you choose to add
           (name, photo, major, class year, bio, interests, what you&apos;re looking for, and
-          links), your quiz answers, the clubs you save, and the clubs you say you&apos;re in.
+          links), your quiz answers, the clubs you save, and the clubs you say you&apos;re in. We also
+          keep when you joined and when you last visited.
         </p>
         <p>
           If you upload a resume or LinkedIn PDF, or paste your LinkedIn profile, it&apos;s read
@@ -96,8 +97,9 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "Always private",
     body: (
       <p>
-        Your email, your quiz answers, and your saved clubs are for you only. Nobody else on
-        ClubMatch can see them.
+        Your email, your quiz answers, and your saved clubs are never shown to other students or
+        clubs. To run the site, we can see your email, when you joined and last visited, whether you
+        took the quiz, and how many clubs you&apos;ve saved.
       </p>
     ),
   },
@@ -123,7 +125,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <p>
           If you&apos;re an officer who pays for a club, Stripe handles the payment and receives
           your email and card details. If you ask to claim a club, your email, role, and note are
-          sent to us by email through Resend so we can review it.
+          sent to us by email through Resend so we can review it. If you report a profile, your email,
+          the name on that profile, and what you wrote are sent to us the same way.
         </p>
       </>
     ),
@@ -166,7 +169,7 @@ export default function PrivacyPage() {
             </div>
           </section>
         ))}
-        <p className="text-[13px] text-ink-muted">Last updated November 2026.</p>
+        <p className="text-[13px] text-ink-muted">Last updated December 2026.</p>
       </div>
     </>
   );

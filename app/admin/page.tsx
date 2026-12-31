@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminPanel } from "./admin-panel";
+import "./admin.css";
 
 export const metadata: Metadata = {
   title: "Admin",

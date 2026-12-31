@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * Claim emails, sent through Resend's HTTP API. Optional by design: with no key
+ * Claim and report emails, sent through Resend's HTTP API. Optional by design: with no key
  * they log a warning and do nothing, and they never throw, so a claim request or
  * a decision can't fail because of an email. CLAIM_ALERT_FROM needs a domain
  * verified in Resend; without one, Resend's shared test sender is used.
@@ -89,6 +89,30 @@ export async function sendClaimAlert(claim: {
     .filter((line) => line !== null)
     .join("\n");
   await send({ to, subject: `Claim request: ${claim.clubName}`, html, text }, "Claim alert");
+}
+
+/** To the owner: a student reported another student's profile. */
+export async function sendReportAlert(report: {
+  target: string;
+  reporter: string;
+  reason: string;
+  inboxUrl: string;
+}) {
+  const to = process.env.CLAIM_ALERT_EMAIL;
+  if (!to) {
+    console.warn("Report alert skipped: CLAIM_ALERT_EMAIL isn't set.");
+    return;
+  }
+  const line = (label: string, value: string) =>
+    `<p style="margin:0 0 8px;font-size:15px;line-height:1.5;color:#4a4642">${label}: <strong style="color:#1a1a1a">${escapeHtml(value)}</strong></p>`;
+  const html = layout(
+    "Reported profile",
+    `${line("Profile", report.target)}${line("Reported by", report.reporter)}
+      <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:#4a4642">Reason: ${escapeHtml(report.reason)}</p>
+      <p style="margin:0">${button(report.inboxUrl, "Open your inbox", true)}</p>`,
+  );
+  const text = `Profile: ${report.target}\nReported by: ${report.reporter}\nReason: ${report.reason}\n\n${report.inboxUrl}`;
+  await send({ to, subject: "Reported profile on ClubMatch", html, text }, "Report alert");
 }
 
 /** To the student: the answer to their request. */

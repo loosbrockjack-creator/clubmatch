@@ -1,0 +1,361 @@
+/*
+ * The owner dashboard's look. Layout, cards, charts, and motion are adapted from
+ * Kestrel, a marketing dashboard by Code and Chill (MIT licensed, 21st.dev/@codeandchill),
+ * in ClubMatch's own colors. Everything is scoped to .adm-root, which re-points the
+ * site's color tokens, so the usual utilities (text-ink, border-line) follow dark mode.
+ */
+
+/* Set while the dashboard is open: it fills the screen without the site around it. */
+html[data-admin-shell] body > :not(main) {
+  display: none;
+}
+html[data-admin-shell] body > main {
+  padding: 0;
+}
+
+.adm-root {
+  --color-canvas: #f1efeb;
+  --color-surface: #ffffff;
+  --color-muted: #f6f4f1;
+  --color-muted-deep: #e9e6e1;
+  --color-ink: #1a1a1a;
+  --color-ink-soft: #4a4844;
+  --color-ink-muted: #696660;
+  --color-line: #e8e5df;
+  --color-line-strong: #cfccc6;
+  --color-cardinal: #c8102e;
+  --color-cardinal-dark: #9b0c23;
+  --color-cardinal-tint: #fbe9ec;
+  --adm-panel: #f8f6f3;
+  --adm-s2: #cf9e2c;
+  --adm-s3: #6b6762;
+  --adm-good: #1f6b3a;
+  --adm-good-bg: #e6f2ea;
+  --adm-warn: #7a5a10;
+  --adm-warn-bg: #faf0d6;
+  --adm-bad: #b3261e;
+  --adm-bad-bg: #fbe6e3;
+  --adm-shadow: 0 1px 2px rgb(26 26 26 / 0.04), 0 12px 32px -18px rgb(26 26 26 / 0.16);
+  --adm-shadow-lg: 0 2px 4px rgb(26 26 26 / 0.05), 0 24px 60px -20px rgb(26 26 26 / 0.28);
+  color-scheme: light;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.adm-root[data-theme="dark"] {
+  --color-canvas: #131211;
+  --color-surface: #1e1c1a;
+  --color-muted: #272522;
+  --color-muted-deep: #34312d;
+  --color-ink: #f3f1ed;
+  --color-ink-soft: #c9c5bd;
+  --color-ink-muted: #a19c93;
+  --color-line: #302d2a;
+  --color-line-strong: #48443f;
+  --color-cardinal: #e4475f;
+  --color-cardinal-dark: #f6a3b0;
+  --color-cardinal-tint: #40202a;
+  --adm-panel: #191816;
+  --adm-s2: #c4902a;
+  --adm-s3: #c6c2ba;
+  --adm-good: #6cc48a;
+  --adm-good-bg: #1d3325;
+  --adm-warn: #e2b457;
+  --adm-warn-bg: #3a2f17;
+  --adm-bad: #f28b82;
+  --adm-bad-bg: #42211e;
+  --adm-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  --adm-shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 60px -20px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+.adm-root ::selection {
+  background: var(--color-cardinal-tint);
+}
+
+.adm-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--adm-shadow);
+  padding: 20px;
+}
+.adm-root[data-theme="dark"] .adm-card {
+  border-color: var(--color-line);
+}
+
+.adm-pill,
+.adm-btn,
+.adm-icon,
+.adm-item,
+.adm-row,
+.adm-legend {
+  transition:
+    background-color 180ms,
+    color 180ms,
+    border-color 180ms;
+}
+
+.adm-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.adm-pill:hover {
+  border-color: var(--color-line-strong);
+  color: var(--color-ink);
+}
+.adm-pill[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--color-cardinal-tint);
+  color: var(--color-cardinal-dark);
+  font-weight: 600;
+}
+
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 15px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.adm-btn:hover {
+  background: var(--color-muted-deep);
+}
+.adm-btn:disabled {
+  opacity: 0.6;
+}
+.adm-chev {
+  transition: transform 220ms var(--ease-out-soft);
+}
+[aria-expanded="true"] > .adm-chev {
+  transform: rotate(180deg);
+}
+
+.adm-icon {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--color-ink-soft);
+}
+.adm-icon:hover {
+  background: var(--color-muted-deep);
+  color: var(--color-ink);
+}
+
+.adm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: var(--color-muted);
+  color: var(--color-ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.adm-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.adm-badge[data-tone="plain"]::before {
+  display: none;
+}
+.adm-badge[data-tone="good"] {
+  background: var(--adm-good-bg);
+  color: var(--adm-good);
+}
+.adm-badge[data-tone="warn"] {
+  background: var(--adm-warn-bg);
+  color: var(--adm-warn);
+}
+.adm-badge[data-tone="bad"] {
+  background: var(--adm-bad-bg);
+  color: var(--adm-bad);
+}
+
+.adm-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: var(--adm-shadow-lg);
+}
+.adm-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+.adm-item:hover,
+.adm-item:focus-visible {
+  background: var(--color-muted);
+}
+
+.adm-row:hover {
+  background: var(--color-muted);
+}
+
+.adm-field {
+  width: 100%;
+  height: 38px;
+  padding: 0 14px 0 36px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 14px;
+}
+.adm-field::placeholder {
+  color: var(--color-ink-muted);
+}
+.adm-field:focus {
+  outline: 2px solid var(--color-cardinal);
+  outline-offset: -1px;
+}
+
+.adm-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: var(--color-ink-soft);
+  font-size: 14px;
+}
+.adm-legend:hover {
+  background: var(--color-muted);
+}
+.adm-legend i {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--c);
+  border-radius: 50%;
+  background: var(--c);
+}
+.adm-legend[aria-pressed="false"] {
+  color: var(--color-ink-muted);
+}
+.adm-legend[aria-pressed="false"] i {
+  background: transparent;
+}
+
+.adm-axis {
+  fill: var(--color-ink-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.adm-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  min-width: 150px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: var(--adm-shadow-lg);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.adm-scroll {
+  scrollbar-color: var(--color-line-strong) transparent;
+  scrollbar-width: thin;
+}
+.adm-noscroll {
+  scrollbar-width: none;
+}
+.adm-bone {
+  border-radius: 16px;
+  background: var(--color-muted-deep);
+  animation: adm-breathe 1.6s ease-in-out infinite;
+}
+@keyframes adm-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes adm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.adm-spin {
+  animation: adm-spin 900ms linear infinite;
+}
+
+/* Fingers need bigger targets, and iOS zooms into fields under 16px. */
+@media (pointer: coarse) {
+  .adm-pill {
+    height: 40px;
+  }
+  .adm-btn,
+  .adm-icon,
+  .adm-field {
+    height: 44px;
+  }
+  .adm-icon {
+    width: 44px;
+  }
+  .adm-legend {
+    height: 40px;
+  }
+  .adm-field {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-root *,
+  .adm-root *::before {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}

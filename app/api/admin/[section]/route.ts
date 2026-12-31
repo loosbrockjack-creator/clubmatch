@@ -1,29 +1,26 @@
 import { decideClaim } from "@/lib/claim-decide";
 import { readJson } from "@/lib/club-server";
-import { loadOutreach } from "@/lib/admin-outreach";
 import { json, NO_STORE, requireAdmin } from "@/lib/admin-server";
-import { loadClaims, loadClubs, loadDemand, loadOverview, loadReports, loadStudents, toCsv } from "@/lib/admin-data";
+import { loadClubs, loadDemand, loadOverview, loadStudents, toCsv } from "@/lib/admin-data";
+import { loadRevenue } from "@/lib/admin-revenue";
 import { ADMIN_SECTIONS, EXPORTABLE, type AdminSection, type Exportable } from "@/lib/admin-types";
 
 /**
  * The owner dashboard's data. Every request is checked against ADMIN_EMAILS
  * first (lib/admin-server.ts); anyone else gets a 404.
- *   GET  /api/admin/<section>            JSON for one dashboard tab
+ *   GET  /api/admin/<section>            JSON for one dashboard page
  *   GET  /api/admin/<section>?format=csv a spreadsheet of that table
- *   POST /api/admin/claims {id, decision} approve or reject a claim
+ *   POST /api/admin/claims {id, decision} approve or reject a claim (from /inbox)
  */
 
 type Ctx = { params: Promise<{ section: string }> };
 
 const LOADERS = {
   overview: loadOverview,
-  claims: loadClaims,
   students: loadStudents,
   clubs: loadClubs,
   demand: loadDemand,
-  reports: loadReports,
-  // Served by app/api/admin/outreach/route.ts, which takes precedence over this route.
-  outreach: loadOutreach,
+  revenue: loadRevenue,
 } satisfies Record<AdminSection, unknown>;
 
 export async function GET(request: Request, { params }: Ctx) {

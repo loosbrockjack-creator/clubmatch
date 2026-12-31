@@ -21,6 +21,7 @@
     "@anthropic-ai/sdk": "^1.7.0",
     "@supabase/supabase-js": "^2.119.0",
     "lucide-react": "^1.46.0",
+    "motion": "^15.0.4",
     "next": "16.3.5",
     "react": "19.2.8",
     "react-dom": "19.2.8",

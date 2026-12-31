@@ -75,3 +75,29 @@ export async function authUsers(admin: SupabaseClient) {
   }
   return byId;
 }
+
+/**
+ * When each student last had the site open, by id (migration 0017). Null when
+ * that migration hasn't run, so callers fall back to the last sign-in.
+ */
+export async function lastSeenByUser(admin: SupabaseClient): Promise<Map<string, string> | null> {
+  const size = 1000;
+  const byId = new Map<string, string>();
+  for (let from = 0; from < 200_000; from += size) {
+    const { data, error } = await admin.rpc("admin_last_seen").range(from, from + size - 1);
+    if (error) {
+      // PGRST202: no such function. Anything else is worth a log line, not a broken page.
+      if (error.code !== "PGRST202") console.error("admin_last_seen:", error.message);
+      return null;
+    }
+    const rows = (data ?? []) as { user_id: string; last_seen: string }[];
+    for (const row of rows) byId.set(row.user_id, row.last_seen);
+    if (rows.length < size) break;
+  }
+  return byId;
+}
+
+export async function isAdminRequest(request: Request): Promise<AdminCtx | null> {
+  const ctx = await requireAdmin(request);
+  return ctx instanceof Response ? null : ctx;
+}

@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/page-header";
 import { refreshUnread } from "@/lib/club-client";
 import { getClubSummary } from "@/lib/clubs";
 import { getSupabase } from "@/lib/supabase";
+import { OwnerItems } from "./owner-items";
 
 type Message = {
   id: string;
@@ -33,7 +34,14 @@ export function InboxView() {
         title="Inbox"
         intro="Messages and invites from club officers, and answers to your requests to claim a club."
       />
-      <AccountGate>{(profile) => <Messages userId={profile.id} />}</AccountGate>
+      <AccountGate>
+        {(profile) => (
+          <>
+            <OwnerItems userId={profile.id} />
+            <Messages userId={profile.id} />
+          </>
+        )}
+      </AccountGate>
     </>
   );
 }

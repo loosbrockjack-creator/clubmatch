@@ -1,17 +1,18 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { allClubs, getClubSummary } from "./clubs";
-import { authUsers, selectAll } from "./admin-server";
+import { DEMO_SLUG } from "./demo-clubs-data";
+import { authUsers, lastSeenByUser, selectAll } from "./admin-server";
 import type {
-  AdminClaim,
   AdminClub,
   AdminDemand,
   AdminOverview,
-  AdminReport,
   AdminStudent,
-  ClaimStatus,
-  ClubHealth,
+  ClubStanding,
   Count,
+  OwnerClaim,
+  OwnerReport,
+  StudentStatus,
 } from "./admin-types";
 
 const DAY = 86_400_000;
@@ -45,10 +46,9 @@ type ClaimRow = {
   email: string;
   role_title: string;
   note: string | null;
-  status: ClaimStatus;
   created_at: string;
-  reviewed_at: string | null;
 };
+type ReportRow = { id: number; reporter: string; target: string; reason: string; created_at: string };
 
 function tally<T>(rows: T[], key: (row: T) => string | null | undefined): Map<string, number> {
   const counts = new Map<string, number>();
@@ -86,53 +86,38 @@ async function pageViews(admin: SupabaseClient, days = 30) {
   );
 }
 
-function clubHealth(row: AccountRow): ClubHealth {
+/** One standing per club, in the order that matters to the owner. */
+function clubStanding(row: AccountRow, quiet: boolean): ClubStanding {
   if (row.status === "lapsed") return "lapsed";
   if (row.status === "past_due") return "past_due";
-  return row.cancel_at_period_end ? "canceling" : "active";
+  if (row.cancel_at_period_end) return "canceling";
+  return quiet ? "quiet" : "active";
 }
 
-/* ---------- Claims ---------- */
-
-export async function loadClaims(admin: SupabaseClient): Promise<AdminClaim[]> {
-  const [rows, views] = await Promise.all([
-    selectAll<ClaimRow>(admin, "club_claims", "id, club_slug, email, role_title, note, status, created_at, reviewed_at"),
-    claimViews(admin),
-  ]);
-  const order = { pending: 0, approved: 1, rejected: 2 } as const;
-  return rows
-    .map((row) => ({
-      id: row.id,
-      clubSlug: row.club_slug,
-      clubName: clubName(row.club_slug),
-      email: row.email,
-      role: row.role_title,
-      note: row.note,
-      status: row.status,
-      createdAt: row.created_at,
-      reviewedAt: row.reviewed_at,
-      claimViews30d: views.get(row.club_slug) ?? 0,
-    }))
-    .sort((a, b) => order[a.status] - order[b.status] || b.createdAt.localeCompare(a.createdAt));
+/** One status per student. "Seen" is a visit, not a sign-in (migration 0017). */
+function studentStatus(onboarded: boolean, createdAt: string, lastSeen: string | null): StudentStatus {
+  if (!onboarded) return "unfinished";
+  if (Date.now() - new Date(createdAt).getTime() < 7 * DAY) return "new";
+  return seenWithin(lastSeen, 30) ? "active" : "quiet";
 }
+
+const seenWithin = (at: string | null, days: number) =>
+  at !== null && Date.now() - new Date(at).getTime() < days * DAY;
 
 /* ---------- Students ---------- */
 
-export async function loadStudents(admin: SupabaseClient): Promise<AdminStudent[]> {
-  const [profiles, quiz, interests, saves, memberships, users] = await Promise.all([
+/** Everything the student list and the overview both need, read once. */
+async function readStudents(admin: SupabaseClient) {
+  const [profiles, privateRows, interests, saves, memberships, users, seen] = await Promise.all([
     selectAll<ProfileRow>(admin, "profiles", "id, display_name, major, class_year, onboarded, visible, created_at"),
-    selectAll<{ user_id: string }>(admin, "profile_private", "user_id, preferences").then((rows) =>
-      new Set(
-        (rows as { user_id: string; preferences: unknown }[])
-          .filter((row) => row.preferences != null)
-          .map((row) => row.user_id),
-      ),
-    ),
+    selectAll<{ user_id: string; preferences: unknown }>(admin, "profile_private", "user_id, preferences"),
     selectAll<UserClub>(admin, "club_interests", "user_id, club_slug, created_at"),
     selectAll<UserClub>(admin, "saved_clubs", "user_id, club_slug, created_at"),
     selectAll<MembershipRow>(admin, "memberships", "user_id, club_slug, role"),
     authUsers(admin),
+    lastSeenByUser(admin),
   ]);
+  const quiz = new Set(privateRows.filter((row) => row.preferences != null).map((row) => row.user_id));
   const interestCount = tally(interests, (row) => row.user_id);
   const saveCount = tally(saves, (row) => row.user_id);
   const officerOf = new Map<string, string[]>();
@@ -140,15 +125,19 @@ export async function loadStudents(admin: SupabaseClient): Promise<AdminStudent[
     if (row.role !== "officer") continue;
     officerOf.set(row.user_id, [...(officerOf.get(row.user_id) ?? []), clubName(row.club_slug)]);
   }
-  return profiles
+  const students: AdminStudent[] = profiles
     .map((row) => {
       const auth = users.get(row.id);
+      const times = [auth?.lastSignIn, seen?.get(row.id)].filter((at): at is string => Boolean(at));
+      // Compared as times, not text: the two sources format timestamps differently.
+      const lastSeen = times.sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null;
       return {
         id: row.id,
         name: row.display_name,
         email: auth?.email ?? null,
         major: row.major,
         classYear: row.class_year,
+        status: studentStatus(row.onboarded, row.created_at, lastSeen),
         onboarded: row.onboarded,
         tookQuiz: quiz.has(row.id),
         visible: row.visible,
@@ -156,10 +145,15 @@ export async function loadStudents(admin: SupabaseClient): Promise<AdminStudent[
         saves: saveCount.get(row.id) ?? 0,
         officerOf: officerOf.get(row.id) ?? [],
         createdAt: row.created_at,
-        lastSignIn: auth?.lastSignIn ?? null,
+        lastSeen,
       };
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return { students, interests, saves, lastSeenTracked: seen !== null };
+}
+
+export async function loadStudents(admin: SupabaseClient): Promise<AdminStudent[]> {
+  return (await readStudents(admin)).students;
 }
 
 /* ---------- Clubs ---------- */
@@ -190,25 +184,22 @@ export async function loadClubs(admin: SupabaseClient): Promise<AdminClub[]> {
   );
   const members = tally(memberships, (row) => row.club_slug);
   const interestCount = tally(interests, (row) => row.club_slug);
-  const soon = Date.now() + 14 * DAY;
 
   return accounts
     .map((row) => {
-      const health = clubHealth(row);
       const lastEventAt = lastEvent.get(row.club_slug) ?? null;
       const profileUpdatedAt = profileUpdated.get(row.club_slug) ?? null;
-      const recent = [lastEventAt, profileUpdatedAt].some((at) => at && at >= since);
+      const quiet = !seenWithin(lastEventAt, 30) && !seenWithin(profileUpdatedAt, 30);
       return {
         slug: row.club_slug,
         name: clubName(row.club_slug),
-        health,
-        paid: Boolean(row.stripe_subscription_id),
+        standing: clubStanding(row, quiet),
+        paid: Boolean(row.stripe_subscription_id) && row.status !== "lapsed",
+        demo: row.club_slug === DEMO_SLUG,
         payerGone: row.claimed_by === null,
         periodEnd: row.current_period_end,
-        renewsSoon: Boolean(row.current_period_end && new Date(row.current_period_end).getTime() <= soon),
         lastEventAt,
         profileUpdatedAt,
-        quiet: health !== "lapsed" && !recent,
         officers: officers.get(row.club_slug) ?? 0,
         members: members.get(row.club_slug) ?? 0,
         interests30d: interestCount.get(row.club_slug) ?? 0,
@@ -245,7 +236,7 @@ export async function loadDemand(admin: SupabaseClient): Promise<AdminDemand[]> 
   );
 
   return allClubs
-    .filter((club) => !running.has(club.slug))
+    .filter((club) => !running.has(club.slug) && club.slug !== DEMO_SLUG)
     .map((club) => {
       const row = {
         slug: club.slug,
@@ -267,14 +258,40 @@ export async function loadDemand(admin: SupabaseClient): Promise<AdminDemand[]> 
     .slice(0, 100);
 }
 
-/* ---------- Reports ---------- */
+/* ---------- The owner's inbox: claims and reports ---------- */
 
-export async function loadReports(admin: SupabaseClient): Promise<AdminReport[]> {
-  const rows = await selectAll<{ id: number; reporter: string; target: string; reason: string; created_at: string }>(
-    admin,
-    "reports",
-    "id, reporter, target, reason, created_at",
-  );
+export async function loadPendingClaims(admin: SupabaseClient): Promise<OwnerClaim[]> {
+  const { data, error } = await admin
+    .from("club_claims")
+    .select("id, club_slug, email, role_title, note, created_at")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw new Error(`club_claims: ${error.message}`);
+  return ((data ?? []) as ClaimRow[]).map((row) => ({
+    id: row.id,
+    clubSlug: row.club_slug,
+    clubName: clubName(row.club_slug),
+    email: row.email,
+    role: row.role_title,
+    note: row.note,
+    createdAt: row.created_at,
+  }));
+}
+
+/** Reports nobody has handled yet, newest first. Until migration 0017 runs, that's all of them. */
+async function openReportRows(admin: SupabaseClient): Promise<ReportRow[]> {
+  const read = () =>
+    admin.from("reports").select("id, reporter, target, reason, created_at").order("created_at", { ascending: false }).limit(200);
+  let { data, error } = await read().is("resolved_at", null);
+  // 42703: no such column.
+  if (error?.code === "42703") ({ data, error } = await read());
+  if (error) throw new Error(`reports: ${error.message}`);
+  return (data ?? []) as ReportRow[];
+}
+
+export async function loadOpenReports(admin: SupabaseClient): Promise<OwnerReport[]> {
+  const rows = await openReportRows(admin);
   if (rows.length === 0) return [];
   const ids = [...new Set(rows.flatMap((row) => [row.reporter, row.target]))];
   const [{ data: names }, users] = await Promise.all([
@@ -283,77 +300,89 @@ export async function loadReports(admin: SupabaseClient): Promise<AdminReport[]>
   ]);
   const nameById = new Map((names ?? []).map((row: { id: string; display_name: string | null }) => [row.id, row.display_name]));
   const person = (id: string) => ({ id, name: nameById.get(id) ?? null, email: users.get(id)?.email ?? null });
-  return rows
-    .map((row) => ({
-      id: row.id,
-      reason: row.reason,
-      createdAt: row.created_at,
-      reporter: person(row.reporter),
-      target: person(row.target),
-    }))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return rows.map((row) => ({
+    id: row.id,
+    reason: row.reason,
+    createdAt: row.created_at,
+    reporter: person(row.reporter),
+    target: person(row.target),
+  }));
 }
 
 /* ---------- Overview ---------- */
 
-function weekStart(date: Date) {
-  const day = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7)); // Monday
-  return day;
+const HISTORY_DAYS = 365;
+const chicagoDay = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Chicago",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+/** The Iowa State calendar day a moment falls on, YYYY-MM-DD. */
+export const localDay = (at: string | Date) => chicagoDay.format(typeof at === "string" ? new Date(at) : at);
+
+/** The last `count` Iowa State days, oldest first. Steps by calendar day, so clock changes can't skip one. */
+function recentDays(count: number): string[] {
+  const today = new Date(`${localDay(new Date())}T00:00:00Z`).getTime();
+  return Array.from({ length: count }, (_, i) => isoDay(new Date(today - (count - 1 - i) * DAY)));
 }
 
 export async function loadOverview(admin: SupabaseClient): Promise<AdminOverview> {
-  const [students, claims, clubs, views] = await Promise.all([
-    loadStudents(admin),
-    selectAll<{ status: ClaimStatus; created_at: string }>(admin, "club_claims", "status, created_at"),
+  const [{ students, interests, saves, lastSeenTracked }, allAccounts, claims, reports] = await Promise.all([
+    readStudents(admin),
     loadClubs(admin),
-    claimViews(admin),
+    loadPendingClaims(admin),
+    openReportRows(admin),
   ]);
+  const clubs = allAccounts.filter((club) => !club.demo);
 
-  const now = Date.now();
-  const last7 = students.filter((row) => now - new Date(row.createdAt).getTime() < 7 * DAY).length;
-  const prev7 = students.filter((row) => {
-    const age = now - new Date(row.createdAt).getTime();
-    return age >= 7 * DAY && age < 14 * DAY;
-  }).length;
+  const days = recentDays(HISTORY_DAYS);
+  const perDay = (dates: string[]) => {
+    const counts = tally(dates, localDay);
+    return days.map((day) => counts.get(day) ?? 0);
+  };
+  const withStatus = (status: StudentStatus) => students.filter((row) => row.status === status).length;
+  const standing = (value: ClubStanding) => clubs.filter((club) => club.standing === value).length;
 
-  const thisWeek = weekStart(new Date());
-  const weeks = Array.from({ length: 12 }, (_, i) => {
-    const start = new Date(thisWeek);
-    start.setUTCDate(start.getUTCDate() - (11 - i) * 7);
-    return isoDay(start);
-  });
-  const perWeek = tally(students, (row) => isoDay(weekStart(new Date(row.createdAt))));
-
-  const pending = claims.filter((row) => row.status === "pending");
   return {
     generatedAt: new Date().toISOString(),
+    lastSeenTracked,
     students: {
-      signedUp: students.length,
+      total: students.length,
       onboarded: students.filter((row) => row.onboarded).length,
       tookQuiz: students.filter((row) => row.tookQuiz).length,
       interested: students.filter((row) => row.interests > 0).length,
-      last7d: last7,
-      prev7d: prev7,
+      byStatus: {
+        unfinished: withStatus("unfinished"),
+        new: withStatus("new"),
+        active: withStatus("active"),
+        quiet: withStatus("quiet"),
+      },
+      active30d: students.filter((row) => seenWithin(row.lastSeen, 30)).length,
     },
-    weekly: weeks.map((week) => ({ weekStart: week, count: perWeek.get(week) ?? 0 })),
-    majors: top(tally(students, (row) => row.major?.trim()), 10),
-    classYears: top(tally(students, (row) => row.classYear), 6),
-    claims: {
-      pending: pending.length,
-      approved: claims.filter((row) => row.status === "approved").length,
-      rejected: claims.filter((row) => row.status === "rejected").length,
-      oldestPendingAt: pending.map((row) => row.created_at).sort()[0] ?? null,
+    days,
+    daily: {
+      signups: perDay(students.map((row) => row.createdAt)),
+      interests: perDay(interests.map((row) => row.created_at)),
+      saves: perDay(saves.map((row) => row.created_at)),
+      clubs: perDay(clubs.filter((club) => club.standing !== "lapsed").map((club) => club.createdAt)),
     },
+    majors: top(tally(students, (row) => row.major?.trim()), 6),
+    newest: students.slice(0, 6),
     clubs: {
-      active: clubs.filter((row) => row.health === "active").length,
-      pastDue: clubs.filter((row) => row.health === "past_due").length,
-      canceling: clubs.filter((row) => row.health === "canceling").length,
-      lapsed: clubs.filter((row) => row.health === "lapsed").length,
-      paid: clubs.filter((row) => row.paid && row.health !== "lapsed").length,
-      quiet: clubs.filter((row) => row.quiet).length,
+      claimed: clubs.length - standing("lapsed"),
+      paying: clubs.filter((club) => club.paid).length,
+      active: standing("active"),
+      quiet: standing("quiet"),
+      canceling: standing("canceling"),
+      past_due: standing("past_due"),
+      lapsed: standing("lapsed"),
     },
-    claimViews30d: [...views.values()].reduce((sum, n) => sum + n, 0),
+    waiting: {
+      claims: claims.length,
+      oldestClaimAt: claims.at(-1)?.createdAt ?? null,
+      reports: reports.length,
+    },
   };
 }
 

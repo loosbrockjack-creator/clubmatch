@@ -5,6 +5,7 @@ import { withDemoEvents } from "./demo-events";
 import { getSupabase } from "./supabase";
 import { isParked, useAccount } from "./account";
 import { readLocalPreferences } from "./preferences";
+import type { OwnerInbox } from "./admin-types";
 import { EVENT_COLUMNS, EVENT_COLUMNS_LEGACY, type ActivityKind, type ClubEvent } from "./club-types";
 
 /** Calls one of our API routes with the signed-in student's token attached. */
@@ -94,6 +95,58 @@ export function useOfficerClubs(): string[] {
   return clubs && clubs.userId === userId ? clubs.slugs : [];
 }
 
+/*
+ * The owner's inbox: claims to decide and reported profiles. Read live from
+ * those tables, so there's nothing to keep in sync. The answer for everyone else
+ * is "not the owner", remembered for the visit so students ask at most once.
+ */
+const NOT_OWNER_KEY = "clubmatch:not-owner";
+let ownerInbox: { userId: string; data: OwnerInbox } | null = null;
+const ownerListeners = new Set<() => void>();
+
+function setOwnerInbox(next: typeof ownerInbox) {
+  if (next === ownerInbox) return;
+  ownerInbox = next;
+  for (const listener of ownerListeners) listener();
+}
+
+export async function refreshOwnerInbox(userId: string | null) {
+  if (!userId) {
+    setOwnerInbox(null);
+    return;
+  }
+  try {
+    if (window.sessionStorage.getItem(NOT_OWNER_KEY) === userId) return;
+  } catch {
+    // Storage blocked: the module copy below still stops most repeats.
+  }
+  if (ownerInbox?.userId === userId && !ownerInbox.data.owner) return;
+  const { data } = await apiFetch<OwnerInbox>("/api/owner-inbox");
+  if (!data) return;
+  setOwnerInbox({ userId, data });
+  if (!data.owner) {
+    try {
+      window.sessionStorage.setItem(NOT_OWNER_KEY, userId);
+    } catch {
+      // Same as above.
+    }
+  }
+}
+
+/** Null for everyone but the owner. */
+export function useOwnerInbox(): OwnerInbox | null {
+  const { userId } = useAccount();
+  const current = useSyncExternalStore(
+    (listener) => {
+      ownerListeners.add(listener);
+      return () => ownerListeners.delete(listener);
+    },
+    () => ownerInbox,
+    () => null,
+  );
+  return current && current.userId === userId && current.data.owner ? current.data : null;
+}
+
 /* Unread inbox count: a small shared store, so header and inbox stay in step. */
 let unread = 0;
 const unreadListeners = new Set<() => void>();
@@ -108,8 +161,10 @@ export async function refreshUnread(userId: string | null) {
   const sb = getSupabase();
   if (!sb || !userId) {
     setUnread(0);
+    void refreshOwnerInbox(null);
     return;
   }
+  void refreshOwnerInbox(userId);
   const { count, error } = await sb
     .from("campaign_recipients")
     .select("campaign_id", { count: "exact", head: true })
@@ -119,6 +174,12 @@ export async function refreshUnread(userId: string | null) {
 }
 
 export function useUnreadCount(): number {
+  const owner = useOwnerInbox();
+  const messages = useUnreadMessages();
+  return messages + (owner ? owner.claims.length + owner.reports.length : 0);
+}
+
+function useUnreadMessages(): number {
   return useSyncExternalStore(
     (listener) => {
       unreadListeners.add(listener);
