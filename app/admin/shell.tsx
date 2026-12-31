@@ -91,8 +91,8 @@ export function Shell({ page, children }: { page: PageId; children: ReactNode })
                       aria-current={on ? "page" : undefined}
                       aria-label={rail ? label : undefined}
                       title={rail ? label : undefined}
-                      className={`relative flex h-10 items-center gap-3 rounded-[12px] transition-colors ${rail ? "justify-center" : "px-3"} ${
-                        on ? "font-semibold text-cardinal-dark" : "font-medium text-ink-soft hover:bg-muted-deep hover:text-ink"
+                      className={`relative flex h-10 items-center gap-3 rounded-[12px] font-semibold transition-colors ${rail ? "justify-center" : "px-3"} ${
+                        on ? "text-cardinal-dark" : "text-ink-soft hover:bg-muted-deep hover:text-ink"
                       }`}
                     >
                       {on && <motion.span layoutId="adm-side" className="absolute inset-0 rounded-[12px] bg-cardinal-tint" transition={PILL} />}
@@ -108,7 +108,7 @@ export function Shell({ page, children }: { page: PageId; children: ReactNode })
             href="/"
             aria-label={rail ? "Back to the site" : undefined}
             title={rail ? "Back to the site" : undefined}
-            className={`flex h-10 items-center gap-3 whitespace-nowrap rounded-[12px] text-[14px] font-medium text-ink-muted transition-colors hover:bg-muted-deep hover:text-ink ${rail ? "justify-center" : "px-3"}`}
+            className={`flex h-10 items-center gap-3 whitespace-nowrap rounded-[12px] text-[14px] font-semibold text-ink-muted transition-colors hover:bg-muted-deep hover:text-ink ${rail ? "justify-center" : "px-3"}`}
           >
             <ArrowLeft size={17} strokeWidth={1.75} className="flex-none" aria-hidden />
             {!rail && "Back to the site"}

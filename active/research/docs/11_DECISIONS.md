@@ -767,7 +767,8 @@ painting is replaced, rerun the script (its crop and tower positions are set for
 
 **Four pages: Overview, Students, Clubs, Revenue.** The layout is adapted from Kestrel (MIT, Code
 and Chill) in ClubMatch colors, full screen without the site header, light by default with a dark
-toggle. Styles are scoped to `.adm-root` in `app/admin/admin.css`. The `motion` package was added
+toggle. Styles are scoped to `.adm-root` in `app/admin/admin.css`. Type follows the site: the serif
+`.display` for page titles, card headings, and key numbers, Inter for the rest. The `motion` package was added
 for it. Unclaimed clubs (the old Demand tab) are a view inside Clubs.
 
 **Claims and reports live in the owner's inbox** (`/api/owner-inbox`), read live rather than copied

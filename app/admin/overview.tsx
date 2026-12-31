@@ -35,7 +35,6 @@ export function OverviewPage() {
     <>
       <PageHead
         title="Overview"
-        sub="Who's signing up, which clubs are running, and what's coming in."
         tools={
           <Dropdown label="Date range" value={range} options={[...RANGES]} onChange={setRange} icon={<Calendar size={15} className="text-ink-muted" aria-hidden />} />
         }

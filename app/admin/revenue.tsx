@@ -13,15 +13,13 @@ export function RevenuePage() {
     <>
       <PageHead
         title="Revenue"
-        sub={
-          data?.state === "ready" && data.test
-            ? "Test payments from Stripe. None of this is real money."
-            : "Read straight from your Stripe account."
-        }
         tools={
-          <a href="https://dashboard.stripe.com" target="_blank" rel="noreferrer" className="adm-btn">
-            Open Stripe
-          </a>
+          <>
+            {data?.state === "ready" && data.test && <Badge tone="warn">Test data</Badge>}
+            <a href="https://dashboard.stripe.com" target="_blank" rel="noreferrer" className="adm-btn">
+              Open Stripe
+            </a>
+          </>
         }
       />
       {!data ? (

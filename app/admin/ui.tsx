@@ -30,7 +30,7 @@ export function CardHead({ title, sub, tools }: { title: string; sub?: string; t
   return (
     <div className="mb-4 flex min-h-8 items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{title}</h2>
+        <h2 className="display text-[20px] leading-7">{title}</h2>
         {sub && <p className="mt-0.5 text-[13.5px] text-ink-muted">{sub}</p>}
       </div>
       {tools && <div className="flex flex-none items-center gap-1.5">{tools}</div>}
@@ -38,12 +38,14 @@ export function CardHead({ title, sub, tools }: { title: string; sub?: string; t
   );
 }
 
-export function PageHead({ title, sub, tools }: { title: string; sub: ReactNode; tools?: ReactNode }) {
+export function PageHead({ title, sub, tools }: { title: string; sub?: ReactNode; tools?: ReactNode }) {
+  // With no line under it, the title shares its row with the tools even on a phone.
+  const layout = sub ? "flex-col gap-4 sm:flex-row sm:items-end" : "items-center gap-3";
   return (
-    <div className="flex flex-col gap-4 px-1 pb-5 pt-2 sm:flex-row sm:items-end sm:justify-between">
+    <div className={`flex justify-between px-1 pb-5 pt-2 ${layout}`}>
       <div className="min-w-0">
-        <h1 className="text-[27px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">{title}</h1>
-        <p className="mt-1 max-w-[62ch] text-ink-soft">{sub}</p>
+        <h1 className="display text-[30px] leading-tight sm:text-[36px]">{title}</h1>
+        {sub && <p className="mt-1 max-w-[62ch] text-ink-soft">{sub}</p>}
       </div>
       {tools && <div className="flex flex-none items-center gap-2">{tools}</div>}
     </div>
@@ -90,7 +92,7 @@ export function KpiStrip({ items, i = 0 }: { items: Kpi[]; i?: number }) {
             <div key={item.label} className="flex min-w-0 flex-col gap-1 bg-surface px-4 py-3">
               <dt className="truncate text-[14px] font-medium text-ink-soft">{item.label}</dt>
               <dd className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <strong className="adm-num text-[23px] font-semibold leading-tight tracking-[-0.02em]">
+                <strong className="adm-num display text-[27px] leading-tight">
                   {item.value === null ? (
                     <span aria-label="Not available">&ndash;</span>
                   ) : (
@@ -380,7 +382,7 @@ export function Bars({ rows, max }: { rows: { label: string; value: number; note
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="px-4 py-12 text-center">
-      <p className="text-[15.5px] font-semibold">{title}</p>
+      <p className="display text-[20px]">{title}</p>
       {children && <div className="mx-auto mt-1.5 max-w-md text-[14px] leading-relaxed text-ink-soft">{children}</div>}
     </div>
   );
