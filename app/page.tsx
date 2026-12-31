@@ -142,10 +142,10 @@ export default function LandingPage() {
         {/* Below xl: the same painting, continued upward so it fills the whole
             hero (active/execution/scripts/build-tall-hero.py). Anchored to the
             bottom; the spacer keeps the copy clear of every face. */}
-        <div aria-hidden className="aspect-[5/4] sm:aspect-[2/1] xl:hidden" />
+        <div aria-hidden className="aspect-[5/6] sm:aspect-[15/8] xl:hidden" />
         <div className="hero-tall absolute inset-0 -z-10 xl:hidden">
           <Image
-            src="/artwork/homepage/hero/homepage-hero-tall-phone.jpg"
+            src="/artwork/homepage/hero/homepage-hero-campanile-phone.jpg"
             alt={hero.alt}
             fill
             quality={90}
@@ -153,20 +153,12 @@ export default function LandingPage() {
             className="object-cover object-bottom sm:hidden"
           />
           <Image
-            src="/artwork/homepage/hero/homepage-hero-tall.jpg"
+            src="/artwork/homepage/hero/homepage-hero-campanile.jpg"
             alt={hero.alt}
             fill
             quality={90}
             sizes="100vw"
             className="hidden object-cover object-bottom sm:block"
-          />
-          <Image
-            src="/artwork/homepage/hero/homepage-hero-branch.jpg"
-            alt=""
-            width={720}
-            height={185}
-            quality={90}
-            className="absolute right-0 top-0 h-auto w-[58%] mix-blend-multiply sm:w-[46%]"
           />
         </div>
       </section>
@@ -336,9 +328,6 @@ export default function LandingPage() {
           <h2 className="display gold-rule text-[30px] text-ink sm:text-[38px]">
             A sample of what is inside
           </h2>
-          <p className="mt-4 text-[16px] leading-relaxed text-ink-soft">
-            Every profile answers one question: would you actually join this?
-          </p>
         </div>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

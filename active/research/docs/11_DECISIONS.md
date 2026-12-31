@@ -756,6 +756,7 @@ the product changes.
 ## 2026-12-30: Painting fills the stacked hero
 
 Below 1280px the homepage painting covers the whole hero instead of fading into beige under the
-text. The source art stops at the treetops, so `active/execution/scripts/build-tall-hero.py`
-continues its sky, paper, and tower upward and reuses its branch in the top corner. If the hero
+text. The source art stops at the treetops and fades to blank on the left, so
+`active/execution/scripts/build-tall-hero.py` finishes it from our own covers: the Campanile's
+top (geology-club) and spring trees (bates-house-willow). Cream stays only behind the copy. If the hero
 painting is replaced, rerun the script (its crop and tower positions are set for this one).
