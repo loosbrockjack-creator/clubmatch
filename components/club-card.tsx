@@ -75,41 +75,35 @@ export function ClubCard({
           {club.tagline}
         </p>
 
-        {club.greek ? (
-          // SFE publishes no time commitment for chapters, so the footer
-          // carries what it does publish: housing and the chapter's focus.
-          <div className="mt-auto flex items-center gap-2 pt-5 text-[13px] text-ink-muted">
-            {club.greek.housed !== null && (
-              <>
-                <House size={13.5} strokeWidth={1.75} aria-hidden />
-                <span>{club.greek.housed ? "Chapter house" : "No chapter house"}</span>
-              </>
-            )}
-            {club.greek.affiliations[0] && (
-              <>
-                {club.greek.housed !== null && (
-                  <span aria-hidden className="text-line-strong">
-                    ·
-                  </span>
-                )}
-                <span className="truncate">{club.greek.affiliations[0]}</span>
-              </>
-            )}
-          </div>
-        ) : (
-          <div className="mt-auto flex items-center gap-2 pt-5 text-[13px] text-ink-muted">
-            <Clock size={13.5} strokeWidth={1.75} aria-hidden />
-            <span>{COMMITMENT_SHORT[club.commitmentLevel]}</span>
-            {club.openToAllMajors && (
-              <>
-                <span aria-hidden className="text-line-strong">
-                  ·
+        {/* Each fact stays on one line. When a card is too narrow for both,
+            the second drops down whole instead of breaking mid-phrase. */}
+        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-5 text-[13px] text-ink-muted">
+          {club.greek ? (
+            // SFE publishes no time commitment for chapters, so the footer
+            // carries what it does publish: housing and the chapter's focus.
+            <>
+              {club.greek.housed !== null && (
+                <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                  <House size={13.5} strokeWidth={1.75} aria-hidden />
+                  {club.greek.housed ? "Chapter house" : "No chapter house"}
                 </span>
-                <span>Open to all majors</span>
-              </>
-            )}
-          </div>
-        )}
+              )}
+              {club.greek.affiliations[0] && (
+                <span className="min-w-0 truncate">{club.greek.affiliations[0]}</span>
+              )}
+            </>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                <Clock size={13.5} strokeWidth={1.75} aria-hidden />
+                {COMMITMENT_SHORT[club.commitmentLevel]}
+              </span>
+              {club.openToAllMajors && (
+                <span className="whitespace-nowrap">Open to all majors</span>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </article>
   );

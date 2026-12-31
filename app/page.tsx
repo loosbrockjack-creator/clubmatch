@@ -250,7 +250,7 @@ export default function LandingPage() {
             </dl>
           </div>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {featuredChapters.map((club) => (
               <ClubCard key={club.id} club={club} />
             ))}
@@ -330,7 +330,7 @@ export default function LandingPage() {
           </h2>
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {featured.map((club) => (
             <ClubCard key={club.id} club={club} />
           ))}

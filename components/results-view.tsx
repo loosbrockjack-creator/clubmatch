@@ -394,7 +394,7 @@ export function ResultsView({ ai }: { ai: boolean }) {
                   line up best with your answers, but houses and people are
                   what decide it, so compare a few.
                 </p>
-                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="mt-6 grid gap-5 sm:grid-cols-2">
                   {chapters.map((result) => (
                     <ClubCard key={result.club.id} club={result.club} />
                   ))}
